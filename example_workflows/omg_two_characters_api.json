@@ -1,0 +1,773 @@
+{
+  "ckpt": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "your_sdxl_checkpoint.safetensors"
+    },
+    "_meta": {
+      "title": "ckpt"
+    }
+  },
+  "latent": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 896,
+      "height": 1152,
+      "batch_size": 1
+    },
+    "_meta": {
+      "title": "latent"
+    }
+  },
+  "global +": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "ckpt",
+        1
+      ],
+      "text": "duo, a knight in silver armor and a wizard in a blue robe, standing side by side, arm around shoulders, smile, full body, simple background"
+    },
+    "_meta": {
+      "title": "global +"
+    }
+  },
+  "global -": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "ckpt",
+        1
+      ],
+      "text": "lowres, bad anatomy, bad hands, extra digits, fewer digits, worst quality, jpeg artifacts, watermark"
+    },
+    "_meta": {
+      "title": "global -"
+    }
+  },
+  "omg store": {
+    "class_type": "OMGAttentionStore",
+    "inputs": {
+      "model": [
+        "ckpt",
+        0
+      ],
+      "start_percent": 0.3
+    },
+    "_meta": {
+      "title": "omg store"
+    }
+  },
+  "stage 1": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "omg store",
+        0
+      ],
+      "positive": [
+        "global +",
+        0
+      ],
+      "negative": [
+        "global -",
+        0
+      ],
+      "latent_image": [
+        "latent",
+        0
+      ],
+      "seed": 202,
+      "denoise": 1.0,
+      "steps": 20,
+      "cfg": 5,
+      "sampler_name": "euler_ancestral",
+      "scheduler": "normal"
+    },
+    "_meta": {
+      "title": "stage 1"
+    }
+  },
+  "stage 1 image": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "stage 1",
+        0
+      ],
+      "vae": [
+        "ckpt",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "stage 1 image"
+    }
+  },
+  "save stage 1": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "stage 1 image",
+        0
+      ],
+      "filename_prefix": "omg/stage1"
+    },
+    "_meta": {
+      "title": "save stage 1"
+    }
+  },
+  "sam3": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "sam3.1_multiplex_fp16.safetensors"
+    },
+    "_meta": {
+      "title": "sam3"
+    }
+  },
+  "sam3 text A": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "sam3",
+        1
+      ],
+      "text": "knight"
+    },
+    "_meta": {
+      "title": "sam3 text A"
+    }
+  },
+  "sam3 A": {
+    "class_type": "SAM3_Detect",
+    "inputs": {
+      "model": [
+        "sam3",
+        0
+      ],
+      "image": [
+        "stage 1 image",
+        0
+      ],
+      "threshold": 0.4,
+      "refine_iterations": 2,
+      "individual_masks": false,
+      "conditioning": [
+        "sam3 text A",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "sam3 A"
+    }
+  },
+  "grow A": {
+    "class_type": "GrowMask",
+    "inputs": {
+      "mask": [
+        "sam3 A",
+        0
+      ],
+      "expand": 5,
+      "tapered_corners": true
+    },
+    "_meta": {
+      "title": "grow A"
+    }
+  },
+  "close A": {
+    "class_type": "GrowMask",
+    "inputs": {
+      "mask": [
+        "grow A",
+        0
+      ],
+      "expand": -5,
+      "tapered_corners": true
+    },
+    "_meta": {
+      "title": "close A"
+    }
+  },
+  "sam3 text B": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "sam3",
+        1
+      ],
+      "text": "wizard"
+    },
+    "_meta": {
+      "title": "sam3 text B"
+    }
+  },
+  "sam3 B": {
+    "class_type": "SAM3_Detect",
+    "inputs": {
+      "model": [
+        "sam3",
+        0
+      ],
+      "image": [
+        "stage 1 image",
+        0
+      ],
+      "threshold": 0.4,
+      "refine_iterations": 2,
+      "individual_masks": false,
+      "conditioning": [
+        "sam3 text B",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "sam3 B"
+    }
+  },
+  "grow B": {
+    "class_type": "GrowMask",
+    "inputs": {
+      "mask": [
+        "sam3 B",
+        0
+      ],
+      "expand": 5,
+      "tapered_corners": true
+    },
+    "_meta": {
+      "title": "grow B"
+    }
+  },
+  "close B": {
+    "class_type": "GrowMask",
+    "inputs": {
+      "mask": [
+        "grow B",
+        0
+      ],
+      "expand": -5,
+      "tapered_corners": true
+    },
+    "_meta": {
+      "title": "close B"
+    }
+  },
+  "mask A minus B": {
+    "class_type": "MaskComposite",
+    "inputs": {
+      "destination": [
+        "close A",
+        0
+      ],
+      "source": [
+        "close B",
+        0
+      ],
+      "x": 0,
+      "y": 0,
+      "operation": "subtract"
+    },
+    "_meta": {
+      "title": "mask A minus B"
+    }
+  },
+  "mask image A": {
+    "class_type": "MaskToImage",
+    "inputs": {
+      "mask": [
+        "mask A minus B",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "mask image A"
+    }
+  },
+  "preview mask A": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "mask image A",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "preview mask A"
+    }
+  },
+  "mask image B": {
+    "class_type": "MaskToImage",
+    "inputs": {
+      "mask": [
+        "close B",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "mask image B"
+    }
+  },
+  "preview mask B": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "mask image B",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "preview mask B"
+    }
+  },
+  "omg inject": {
+    "class_type": "OMGAttentionInject",
+    "inputs": {
+      "model": [
+        "ckpt",
+        0
+      ],
+      "store": [
+        "omg store",
+        1
+      ],
+      "stage1": [
+        "stage 1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "omg inject"
+    }
+  },
+  "after T*": {
+    "class_type": "ConditioningTimestepsRange",
+    "inputs": {
+      "start_percent": 0.3,
+      "end_percent": 1.0
+    },
+    "_meta": {
+      "title": "after T*"
+    }
+  },
+  "hook A": {
+    "class_type": "CreateHookLora",
+    "inputs": {
+      "lora_name": "character_a.safetensors",
+      "strength_model": 1.0,
+      "strength_clip": 1.0
+    },
+    "_meta": {
+      "title": "hook A"
+    }
+  },
+  "clip A": {
+    "class_type": "SetClipHooks",
+    "inputs": {
+      "clip": [
+        "ckpt",
+        1
+      ],
+      "apply_to_conds": true,
+      "schedule_clip": false,
+      "hooks": [
+        "hook A",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "clip A"
+    }
+  },
+  "A +": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "clip A",
+        0
+      ],
+      "text": "character_a, knight, duo, standing side by side, arm around shoulders, smile, full body, simple background"
+    },
+    "_meta": {
+      "title": "A +"
+    }
+  },
+  "A -": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "clip A",
+        0
+      ],
+      "text": "lowres, bad anatomy, bad hands, extra digits, fewer digits, worst quality, jpeg artifacts, watermark"
+    },
+    "_meta": {
+      "title": "A -"
+    }
+  },
+  "hook B": {
+    "class_type": "CreateHookLora",
+    "inputs": {
+      "lora_name": "character_b.safetensors",
+      "strength_model": 1.0,
+      "strength_clip": 1.0
+    },
+    "_meta": {
+      "title": "hook B"
+    }
+  },
+  "clip B": {
+    "class_type": "SetClipHooks",
+    "inputs": {
+      "clip": [
+        "ckpt",
+        1
+      ],
+      "apply_to_conds": true,
+      "schedule_clip": false,
+      "hooks": [
+        "hook B",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "clip B"
+    }
+  },
+  "B +": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "clip B",
+        0
+      ],
+      "text": "character_b, wizard, duo, standing side by side, arm around shoulders, smile, full body, simple background"
+    },
+    "_meta": {
+      "title": "B +"
+    }
+  },
+  "B -": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "clip B",
+        0
+      ],
+      "text": "lowres, bad anatomy, bad hands, extra digits, fewer digits, worst quality, jpeg artifacts, watermark"
+    },
+    "_meta": {
+      "title": "B -"
+    }
+  },
+  "stage 2 global": {
+    "class_type": "PairConditioningSetProperties",
+    "inputs": {
+      "positive_NEW": [
+        "global +",
+        0
+      ],
+      "negative_NEW": [
+        "global -",
+        0
+      ],
+      "timesteps": [
+        "after T*",
+        1
+      ],
+      "strength": 1.0,
+      "set_cond_area": "default"
+    },
+    "_meta": {
+      "title": "stage 2 global"
+    }
+  },
+  "stage 2 A": {
+    "class_type": "PairConditioningSetPropertiesAndCombine",
+    "inputs": {
+      "positive": [
+        "stage 2 global",
+        0
+      ],
+      "negative": [
+        "stage 2 global",
+        1
+      ],
+      "positive_NEW": [
+        "A +",
+        0
+      ],
+      "negative_NEW": [
+        "A -",
+        0
+      ],
+      "mask": [
+        "mask A minus B",
+        0
+      ],
+      "hooks": [
+        "hook A",
+        0
+      ],
+      "strength": 1.0,
+      "set_cond_area": "default",
+      "timesteps": [
+        "after T*",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "stage 2 A"
+    }
+  },
+  "stage 2 B": {
+    "class_type": "PairConditioningSetPropertiesAndCombine",
+    "inputs": {
+      "positive": [
+        "stage 2 A",
+        0
+      ],
+      "negative": [
+        "stage 2 A",
+        1
+      ],
+      "positive_NEW": [
+        "B +",
+        0
+      ],
+      "negative_NEW": [
+        "B -",
+        0
+      ],
+      "mask": [
+        "close B",
+        0
+      ],
+      "hooks": [
+        "hook B",
+        0
+      ],
+      "strength": 1.0,
+      "set_cond_area": "default",
+      "timesteps": [
+        "after T*",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "stage 2 B"
+    }
+  },
+  "stage 2 background": {
+    "class_type": "PairConditioningSetDefaultCombine",
+    "inputs": {
+      "positive": [
+        "stage 2 B",
+        0
+      ],
+      "negative": [
+        "stage 2 B",
+        1
+      ],
+      "positive_DEFAULT": [
+        "global +",
+        0
+      ],
+      "negative_DEFAULT": [
+        "global -",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "stage 2 background"
+    }
+  },
+  "stage 2": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "omg inject",
+        0
+      ],
+      "positive": [
+        "stage 2 background",
+        0
+      ],
+      "negative": [
+        "stage 2 background",
+        1
+      ],
+      "latent_image": [
+        "latent",
+        0
+      ],
+      "seed": 202,
+      "denoise": 1.0,
+      "steps": 20,
+      "cfg": 5,
+      "sampler_name": "euler_ancestral",
+      "scheduler": "normal"
+    },
+    "_meta": {
+      "title": "stage 2"
+    }
+  },
+  "hires A": {
+    "class_type": "PairConditioningSetProperties",
+    "inputs": {
+      "positive_NEW": [
+        "A +",
+        0
+      ],
+      "negative_NEW": [
+        "A -",
+        0
+      ],
+      "mask": [
+        "mask A minus B",
+        0
+      ],
+      "hooks": [
+        "hook A",
+        0
+      ],
+      "strength": 1.0,
+      "set_cond_area": "default"
+    },
+    "_meta": {
+      "title": "hires A"
+    }
+  },
+  "hires B": {
+    "class_type": "PairConditioningSetPropertiesAndCombine",
+    "inputs": {
+      "positive": [
+        "hires A",
+        0
+      ],
+      "negative": [
+        "hires A",
+        1
+      ],
+      "positive_NEW": [
+        "B +",
+        0
+      ],
+      "negative_NEW": [
+        "B -",
+        0
+      ],
+      "mask": [
+        "close B",
+        0
+      ],
+      "hooks": [
+        "hook B",
+        0
+      ],
+      "strength": 1.0,
+      "set_cond_area": "default"
+    },
+    "_meta": {
+      "title": "hires B"
+    }
+  },
+  "hires background": {
+    "class_type": "PairConditioningSetDefaultCombine",
+    "inputs": {
+      "positive": [
+        "hires B",
+        0
+      ],
+      "negative": [
+        "hires B",
+        1
+      ],
+      "positive_DEFAULT": [
+        "global +",
+        0
+      ],
+      "negative_DEFAULT": [
+        "global -",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "hires background"
+    }
+  },
+  "upscale": {
+    "class_type": "LatentUpscaleBy",
+    "inputs": {
+      "samples": [
+        "stage 2",
+        0
+      ],
+      "upscale_method": "bislerp",
+      "scale_by": 1.5
+    },
+    "_meta": {
+      "title": "upscale"
+    }
+  },
+  "hires": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "ckpt",
+        0
+      ],
+      "positive": [
+        "hires background",
+        0
+      ],
+      "negative": [
+        "hires background",
+        1
+      ],
+      "latent_image": [
+        "upscale",
+        0
+      ],
+      "seed": 202,
+      "denoise": 0.35,
+      "steps": 20,
+      "cfg": 5,
+      "sampler_name": "euler_ancestral",
+      "scheduler": "normal"
+    },
+    "_meta": {
+      "title": "hires"
+    }
+  },
+  "final image": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "hires",
+        0
+      ],
+      "vae": [
+        "ckpt",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "final image"
+    }
+  },
+  "save final": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "final image",
+        0
+      ],
+      "filename_prefix": "omg/final"
+    },
+    "_meta": {
+      "title": "save final"
+    }
+  }
+}

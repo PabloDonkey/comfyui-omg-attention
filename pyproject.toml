@@ -1,0 +1,20 @@
+[project]
+name = "comfyui-omg-attention"
+description = "OMG attention injection for ComfyUI: two character LoRAs in one image, each in its own mask, with the layout of a no-LoRA first pass."
+version = "0.1.0"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.urls]
+Paper = "https://arxiv.org/abs/2403.10983"
+
+[tool.comfy]
+DisplayName = "OMG Attention"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
