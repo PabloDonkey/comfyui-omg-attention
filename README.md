@@ -79,7 +79,7 @@ If fewer maps are injected than stored, the global pass of stage 2 is not the sa
 The tests need only `torch`:
 
 ```bash
-pytest tests        # or: python -m unittest discover -s tests
+python -m unittest discover -s tests
 ruff check . && ruff format --check .
 ```
 
