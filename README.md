@@ -1,5 +1,7 @@
 # ComfyUI OMG Attention
 
+![Three images of a bear and a donkey: the pose with no LoRA, one mask for each character, and the result with two LoRAs](images/example.jpg)
+
 Two character LoRAs (Low-Rank Adaptations) in one SDXL image, with no bleed between them.
 
 This custom node adds the attention injection of the OMG paper to ComfyUI:
@@ -8,9 +10,7 @@ The other parts of the method use ComfyUI core nodes.
 
 ## Example
 
-| Step 1: the pose, with no LoRA | Step 2: one mask for each character | Step 2: the result, with two LoRAs |
-|---|---|---|
-| ![A brown bear and a grey donkey in hoodies, side by side](images/step1_pose.jpg) | ![The same image, with the bear mask in blue and the donkey mask in red](images/step2_masks.jpg) | ![The same pose, with a red bear and the donkey character](images/step2_result.jpg) |
+The image at the top shows both steps:
 
 - **Step 1** makes the pose from the scene prompt. The bear and the donkey are generic, because no LoRA is active.
 - **Step 2** makes the image again with the same seed. The donkey LoRA works only in the red mask, and the bear LoRA works only in the blue mask. The pose stays the same.
