@@ -6,6 +6,17 @@ This custom node adds the attention injection of the OMG paper to ComfyUI:
 Kong et al. 2024, [OMG: Occlusion-friendly Personalized Multi-concept Generation in Diffusion Models](https://arxiv.org/abs/2403.10983).
 The other parts of the method use ComfyUI core nodes.
 
+## Example
+
+| Step 1: the pose, with no LoRA | Step 2: one mask for each character | Step 2: the result, with two LoRAs |
+|---|---|---|
+| ![A brown bear and a grey donkey in hoodies, side by side](images/step1_pose.jpg) | ![The same image, with the bear mask in blue and the donkey mask in red](images/step2_masks.jpg) | ![The same pose, with a red bear and the donkey character](images/step2_result.jpg) |
+
+- **Step 1** makes the pose from the scene prompt. The bear and the donkey are generic, because no LoRA is active.
+- **Step 2** makes the image again with the same seed. The donkey LoRA works only in the red mask, and the bear LoRA works only in the blue mask. The pose stays the same.
+
+SAM3 made these masks. The small errors in them did not spoil the result. The prints on the two hoodies were removed from the result image afterwards.
+
 ## How it works
 
 1. **Stage 1.** The model makes the image with the global prompt and no LoRA. This gives the pose and the layout. `OMG Attention Store` records the cross-attention maps.
