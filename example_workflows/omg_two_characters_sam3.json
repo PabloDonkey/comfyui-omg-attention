@@ -1,0 +1,3994 @@
+{
+ "id": "892d639f-cef8-5952-83aa-46b8523f5a1b",
+ "revision": 0,
+ "last_node_id": 47,
+ "last_link_id": 89,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "CheckpointLoaderSimple",
+   "pos": [
+    500,
+    60
+   ],
+   "size": [
+    320,
+    98
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "CheckpointLoaderSimple"
+   },
+   "inputs": [
+    {
+     "localized_name": "ckpt_name",
+     "name": "ckpt_name",
+     "type": "COMBO",
+     "widget": {
+      "name": "ckpt_name"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "MODEL",
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      3,
+      29,
+      80
+     ]
+    },
+    {
+     "localized_name": "CLIP",
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      1,
+      2,
+      32,
+      36
+     ]
+    },
+    {
+     "localized_name": "VAE",
+     "name": "VAE",
+     "type": "VAE",
+     "links": [
+      9,
+      85
+     ]
+    }
+   ],
+   "title": "Checkpoint",
+   "widgets_values": [
+    "your_sdxl_checkpoint.safetensors"
+   ],
+   "widgets_values_named": {
+    "ckpt_name": "your_sdxl_checkpoint.safetensors"
+   },
+   "color": "#332922",
+   "bgcolor": "#593930"
+  },
+  {
+   "id": 2,
+   "type": "EmptyLatentImage",
+   "pos": [
+    500,
+    208
+   ],
+   "size": [
+    320,
+    106
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "EmptyLatentImage"
+   },
+   "inputs": [
+    {
+     "localized_name": "width",
+     "name": "width",
+     "type": "INT",
+     "widget": {
+      "name": "width"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "height",
+     "name": "height",
+     "type": "INT",
+     "widget": {
+      "name": "height"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "batch_size",
+     "name": "batch_size",
+     "type": "INT",
+     "widget": {
+      "name": "batch_size"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "LATENT",
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      7,
+      64
+     ]
+    }
+   ],
+   "title": "Image size",
+   "widgets_values": [
+    896,
+    1152,
+    1
+   ],
+   "widgets_values_named": {
+    "width": 896,
+    "height": 1152,
+    "batch_size": 1
+   }
+  },
+  {
+   "id": 3,
+   "type": "CLIPTextEncode",
+   "pos": [
+    860,
+    60
+   ],
+   "size": [
+    420,
+    180
+   ],
+   "flags": {},
+   "order": 8,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "CLIPTextEncode"
+   },
+   "inputs": [
+    {
+     "localized_name": "text",
+     "name": "text",
+     "type": "STRING",
+     "widget": {
+      "name": "text"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "clip",
+     "name": "clip",
+     "type": "CLIP",
+     "link": 1
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "CONDITIONING",
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      5,
+      40,
+      59,
+      77
+     ]
+    }
+   ],
+   "title": "Scene prompt (no trigger words)",
+   "widgets_values": [
+    "duo, a knight in silver armor and a wizard in a blue robe, standing side by side, arm around shoulders, smile, full body, simple background"
+   ],
+   "widgets_values_named": {
+    "text": "duo, a knight in silver armor and a wizard in a blue robe, standing side by side, arm around shoulders, smile, full body, simple background"
+   },
+   "color": "#332922",
+   "bgcolor": "#593930"
+  },
+  {
+   "id": 4,
+   "type": "CLIPTextEncode",
+   "pos": [
+    860,
+    290
+   ],
+   "size": [
+    420,
+    150
+   ],
+   "flags": {},
+   "order": 9,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "CLIPTextEncode"
+   },
+   "inputs": [
+    {
+     "localized_name": "text",
+     "name": "text",
+     "type": "STRING",
+     "widget": {
+      "name": "text"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "clip",
+     "name": "clip",
+     "type": "CLIP",
+     "link": 2
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "CONDITIONING",
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      6,
+      41,
+      60,
+      78
+     ]
+    }
+   ],
+   "title": "Negative prompt",
+   "widgets_values": [
+    "lowres, bad anatomy, bad hands, extra digits, fewer digits, worst quality, jpeg artifacts, watermark"
+   ],
+   "widgets_values_named": {
+    "text": "lowres, bad anatomy, bad hands, extra digits, fewer digits, worst quality, jpeg artifacts, watermark"
+   }
+  },
+  {
+   "id": 5,
+   "type": "OMGAttentionStore",
+   "pos": [
+    1320,
+    60
+   ],
+   "size": [
+    300,
+    78
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "OMGAttentionStore"
+   },
+   "inputs": [
+    {
+     "localized_name": "model",
+     "name": "model",
+     "type": "MODEL",
+     "link": 3
+    },
+    {
+     "localized_name": "start_percent",
+     "name": "start_percent",
+     "type": "FLOAT",
+     "widget": {
+      "name": "start_percent"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "MODEL",
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      4
+     ]
+    },
+    {
+     "localized_name": "OMG_STORE",
+     "name": "OMG_STORE",
+     "type": "OMG_STORE",
+     "links": [
+      30
+     ]
+    }
+   ],
+   "title": "OMG Attention Store",
+   "widgets_values": [
+    0.3
+   ],
+   "widgets_values_named": {
+    "start_percent": 0.3
+   }
+  },
+  {
+   "id": 6,
+   "type": "KSampler",
+   "pos": [
+    1320,
+    188
+   ],
+   "size": [
+    300,
+    262
+   ],
+   "flags": {},
+   "order": 14,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "KSampler"
+   },
+   "inputs": [
+    {
+     "localized_name": "model",
+     "name": "model",
+     "type": "MODEL",
+     "link": 4
+    },
+    {
+     "localized_name": "seed",
+     "name": "seed",
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": 87
+    },
+    {
+     "localized_name": "steps",
+     "name": "steps",
+     "type": "INT",
+     "widget": {
+      "name": "steps"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "cfg",
+     "name": "cfg",
+     "type": "FLOAT",
+     "widget": {
+      "name": "cfg"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "sampler_name",
+     "name": "sampler_name",
+     "type": "COMBO",
+     "widget": {
+      "name": "sampler_name"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "scheduler",
+     "name": "scheduler",
+     "type": "COMBO",
+     "widget": {
+      "name": "scheduler"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "positive",
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 5
+    },
+    {
+     "localized_name": "negative",
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 6
+    },
+    {
+     "localized_name": "latent_image",
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 7
+    },
+    {
+     "localized_name": "denoise",
+     "name": "denoise",
+     "type": "FLOAT",
+     "widget": {
+      "name": "denoise"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "LATENT",
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      8,
+      31
+     ]
+    }
+   ],
+   "title": "Step 1 sampler",
+   "widgets_values": [
+    202,
+    "fixed",
+    20,
+    5,
+    "euler_ancestral",
+    "normal",
+    1
+   ],
+   "widgets_values_named": {
+    "seed": 202,
+    "control_after_generate": "fixed",
+    "steps": 20,
+    "cfg": 5,
+    "sampler_name": "euler_ancestral",
+    "scheduler": "normal",
+    "denoise": 1
+   }
+  },
+  {
+   "id": 7,
+   "type": "VAEDecode",
+   "pos": [
+    1320,
+    500
+   ],
+   "size": [
+    300,
+    46
+   ],
+   "flags": {},
+   "order": 20,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "VAEDecode"
+   },
+   "inputs": [
+    {
+     "localized_name": "samples",
+     "name": "samples",
+     "type": "LATENT",
+     "link": 8
+    },
+    {
+     "localized_name": "vae",
+     "name": "vae",
+     "type": "VAE",
+     "link": 9
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "IMAGE",
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      10,
+      13,
+      19
+     ]
+    }
+   ],
+   "title": "Decode step 1"
+  },
+  {
+   "id": 8,
+   "type": "SaveImage",
+   "pos": [
+    1660,
+    60
+   ],
+   "size": [
+    440,
+    560
+   ],
+   "flags": {},
+   "order": 22,
+   "mode": 0,
+   "properties": {
+    "Node name for S&R": "SaveImage"
+   },
+   "inputs": [
+    {
+     "localized_name": "images",
+     "name": "images",
+     "type": "IMAGE",
+     "link": 10
+    },
+    {
+     "localized_name": "filename_prefix",
+     "name": "filename_prefix",
+     "type": "STRING",
+     "widget": {
+      "name": "filename_prefix"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "images",
+     "name": "images",
+     "type": "IMAGE",
+     "links": []
+    }
+   ],
+   "title": "Image from step 1",
+   "widgets_values": [
+    "omg/stage1"
+   ],
+   "widgets_values_named": {
+    "filename_prefix": "omg/stage1"
+   }
+  },
+  {
+   "id": 9,
+   "type": "CheckpointLoaderSimple",
+   "pos": [
+    500,
+    780
+   ],
+   "size": [
+    320,
+    98
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "CheckpointLoaderSimple"
+   },
+   "inputs": [
+    {
+     "localized_name": "ckpt_name",
+     "name": "ckpt_name",
+     "type": "COMBO",
+     "widget": {
+      "name": "ckpt_name"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "MODEL",
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      12,
+      18
+     ]
+    },
+    {
+     "localized_name": "CLIP",
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      11,
+      17
+     ]
+    },
+    {
+     "localized_name": "VAE",
+     "name": "VAE",
+     "type": "VAE",
+     "links": []
+    }
+   ],
+   "title": "SAM3 model",
+   "widgets_values": [
+    "sam3.1_multiplex_fp16.safetensors"
+   ],
+   "widgets_values_named": {
+    "ckpt_name": "sam3.1_multiplex_fp16.safetensors"
+   },
+   "color": "#332922",
+   "bgcolor": "#593930"
+  },
+  {
+   "id": 10,
+   "type": "CLIPTextEncode",
+   "pos": [
+    500,
+    928
+   ],
+   "size": [
+    320,
+    100
+   ],
+   "flags": {},
+   "order": 10,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "CLIPTextEncode"
+   },
+   "inputs": [
+    {
+     "localized_name": "text",
+     "name": "text",
+     "type": "STRING",
+     "widget": {
+      "name": "text"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "clip",
+     "name": "clip",
+     "type": "CLIP",
+     "link": 11
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "CONDITIONING",
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      14
+     ]
+    }
+   ],
+   "title": "Find A",
+   "widgets_values": [
+    "knight"
+   ],
+   "widgets_values_named": {
+    "text": "knight"
+   },
+   "color": "#332922",
+   "bgcolor": "#593930"
+  },
+  {
+   "id": 11,
+   "type": "SAM3_Detect",
+   "pos": [
+    2360,
+    780
+   ],
+   "size": [
+    300,
+    206
+   ],
+   "flags": {},
+   "order": 23,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "SAM3_Detect"
+   },
+   "inputs": [
+    {
+     "localized_name": "model",
+     "name": "model",
+     "type": "MODEL",
+     "link": 12
+    },
+    {
+     "localized_name": "image",
+     "name": "image",
+     "type": "IMAGE",
+     "link": 13
+    },
+    {
+     "localized_name": "threshold",
+     "name": "threshold",
+     "type": "FLOAT",
+     "widget": {
+      "name": "threshold"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "refine_iterations",
+     "name": "refine_iterations",
+     "type": "INT",
+     "widget": {
+      "name": "refine_iterations"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "individual_masks",
+     "name": "individual_masks",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "individual_masks"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "conditioning",
+     "name": "conditioning",
+     "shape": 7,
+     "type": "CONDITIONING",
+     "link": 14
+    },
+    {
+     "localized_name": "bboxes",
+     "name": "bboxes",
+     "shape": 7,
+     "type": "BOUNDING_BOX",
+     "link": null
+    },
+    {
+     "localized_name": "positive_coords",
+     "name": "positive_coords",
+     "shape": 7,
+     "type": "STRING",
+     "link": null
+    },
+    {
+     "localized_name": "negative_coords",
+     "name": "negative_coords",
+     "shape": 7,
+     "type": "STRING",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "masks",
+     "name": "masks",
+     "type": "MASK",
+     "links": [
+      15
+     ]
+    },
+    {
+     "localized_name": "bboxes",
+     "name": "bboxes",
+     "type": "BOUNDING_BOX",
+     "links": []
+    }
+   ],
+   "title": "sam3 A",
+   "widgets_values": [
+    0.4,
+    2,
+    false
+   ],
+   "widgets_values_named": {
+    "threshold": 0.4,
+    "refine_iterations": 2,
+    "individual_masks": false
+   }
+  },
+  {
+   "id": 12,
+   "type": "GrowMask",
+   "pos": [
+    2360,
+    1036
+   ],
+   "size": [
+    300,
+    82
+   ],
+   "flags": {},
+   "order": 25,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "GrowMask"
+   },
+   "inputs": [
+    {
+     "localized_name": "mask",
+     "name": "mask",
+     "type": "MASK",
+     "link": 15
+    },
+    {
+     "localized_name": "expand",
+     "name": "expand",
+     "type": "INT",
+     "widget": {
+      "name": "expand"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "tapered_corners",
+     "name": "tapered_corners",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "tapered_corners"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "MASK",
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      16
+     ]
+    }
+   ],
+   "title": "grow A",
+   "widgets_values": [
+    5,
+    true
+   ],
+   "widgets_values_named": {
+    "expand": 5,
+    "tapered_corners": true
+   }
+  },
+  {
+   "id": 13,
+   "type": "GrowMask",
+   "pos": [
+    2360,
+    1168
+   ],
+   "size": [
+    300,
+    82
+   ],
+   "flags": {},
+   "order": 27,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "GrowMask"
+   },
+   "inputs": [
+    {
+     "localized_name": "mask",
+     "name": "mask",
+     "type": "MASK",
+     "link": 16
+    },
+    {
+     "localized_name": "expand",
+     "name": "expand",
+     "type": "INT",
+     "widget": {
+      "name": "expand"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "tapered_corners",
+     "name": "tapered_corners",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "tapered_corners"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "MASK",
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      23
+     ]
+    }
+   ],
+   "title": "close A",
+   "widgets_values": [
+    -5,
+    true
+   ],
+   "widgets_values_named": {
+    "expand": -5,
+    "tapered_corners": true
+   }
+  },
+  {
+   "id": 14,
+   "type": "CLIPTextEncode",
+   "pos": [
+    500,
+    1078
+   ],
+   "size": [
+    320,
+    100
+   ],
+   "flags": {},
+   "order": 11,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "CLIPTextEncode"
+   },
+   "inputs": [
+    {
+     "localized_name": "text",
+     "name": "text",
+     "type": "STRING",
+     "widget": {
+      "name": "text"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "clip",
+     "name": "clip",
+     "type": "CLIP",
+     "link": 17
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "CONDITIONING",
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      20
+     ]
+    }
+   ],
+   "title": "Find B",
+   "widgets_values": [
+    "wizard"
+   ],
+   "widgets_values_named": {
+    "text": "wizard"
+   },
+   "color": "#332922",
+   "bgcolor": "#593930"
+  },
+  {
+   "id": 15,
+   "type": "SAM3_Detect",
+   "pos": [
+    2700,
+    780
+   ],
+   "size": [
+    300,
+    206
+   ],
+   "flags": {},
+   "order": 24,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "SAM3_Detect"
+   },
+   "inputs": [
+    {
+     "localized_name": "model",
+     "name": "model",
+     "type": "MODEL",
+     "link": 18
+    },
+    {
+     "localized_name": "image",
+     "name": "image",
+     "type": "IMAGE",
+     "link": 19
+    },
+    {
+     "localized_name": "threshold",
+     "name": "threshold",
+     "type": "FLOAT",
+     "widget": {
+      "name": "threshold"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "refine_iterations",
+     "name": "refine_iterations",
+     "type": "INT",
+     "widget": {
+      "name": "refine_iterations"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "individual_masks",
+     "name": "individual_masks",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "individual_masks"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "conditioning",
+     "name": "conditioning",
+     "shape": 7,
+     "type": "CONDITIONING",
+     "link": 20
+    },
+    {
+     "localized_name": "bboxes",
+     "name": "bboxes",
+     "shape": 7,
+     "type": "BOUNDING_BOX",
+     "link": null
+    },
+    {
+     "localized_name": "positive_coords",
+     "name": "positive_coords",
+     "shape": 7,
+     "type": "STRING",
+     "link": null
+    },
+    {
+     "localized_name": "negative_coords",
+     "name": "negative_coords",
+     "shape": 7,
+     "type": "STRING",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "masks",
+     "name": "masks",
+     "type": "MASK",
+     "links": [
+      21
+     ]
+    },
+    {
+     "localized_name": "bboxes",
+     "name": "bboxes",
+     "type": "BOUNDING_BOX",
+     "links": []
+    }
+   ],
+   "title": "sam3 B",
+   "widgets_values": [
+    0.4,
+    2,
+    false
+   ],
+   "widgets_values_named": {
+    "threshold": 0.4,
+    "refine_iterations": 2,
+    "individual_masks": false
+   }
+  },
+  {
+   "id": 16,
+   "type": "GrowMask",
+   "pos": [
+    2700,
+    1036
+   ],
+   "size": [
+    300,
+    82
+   ],
+   "flags": {},
+   "order": 26,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "GrowMask"
+   },
+   "inputs": [
+    {
+     "localized_name": "mask",
+     "name": "mask",
+     "type": "MASK",
+     "link": 21
+    },
+    {
+     "localized_name": "expand",
+     "name": "expand",
+     "type": "INT",
+     "widget": {
+      "name": "expand"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "tapered_corners",
+     "name": "tapered_corners",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "tapered_corners"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "MASK",
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      22
+     ]
+    }
+   ],
+   "title": "grow B",
+   "widgets_values": [
+    5,
+    true
+   ],
+   "widgets_values_named": {
+    "expand": 5,
+    "tapered_corners": true
+   }
+  },
+  {
+   "id": 17,
+   "type": "GrowMask",
+   "pos": [
+    2700,
+    1168
+   ],
+   "size": [
+    300,
+    82
+   ],
+   "flags": {},
+   "order": 28,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "GrowMask"
+   },
+   "inputs": [
+    {
+     "localized_name": "mask",
+     "name": "mask",
+     "type": "MASK",
+     "link": 22
+    },
+    {
+     "localized_name": "expand",
+     "name": "expand",
+     "type": "INT",
+     "widget": {
+      "name": "expand"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "tapered_corners",
+     "name": "tapered_corners",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "tapered_corners"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "MASK",
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      24,
+      27,
+      54,
+      73
+     ]
+    }
+   ],
+   "title": "close B",
+   "widgets_values": [
+    -5,
+    true
+   ],
+   "widgets_values_named": {
+    "expand": -5,
+    "tapered_corners": true
+   }
+  },
+  {
+   "id": 18,
+   "type": "MaskComposite",
+   "pos": [
+    2360,
+    1300
+   ],
+   "size": [
+    300,
+    126
+   ],
+   "flags": {},
+   "order": 29,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "MaskComposite"
+   },
+   "inputs": [
+    {
+     "localized_name": "destination",
+     "name": "destination",
+     "type": "MASK",
+     "link": 23
+    },
+    {
+     "localized_name": "source",
+     "name": "source",
+     "type": "MASK",
+     "link": 24
+    },
+    {
+     "localized_name": "x",
+     "name": "x",
+     "type": "INT",
+     "widget": {
+      "name": "x"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "y",
+     "name": "y",
+     "type": "INT",
+     "widget": {
+      "name": "y"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "operation",
+     "name": "operation",
+     "type": "COMBO",
+     "widget": {
+      "name": "operation"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "MASK",
+     "name": "MASK",
+     "type": "MASK",
+     "links": [
+      25,
+      47,
+      67
+     ]
+    }
+   ],
+   "title": "mask A minus B",
+   "widgets_values": [
+    0,
+    0,
+    "subtract"
+   ],
+   "widgets_values_named": {
+    "x": 0,
+    "y": 0,
+    "operation": "subtract"
+   }
+  },
+  {
+   "id": 19,
+   "type": "MaskToImage",
+   "pos": [
+    2360,
+    1476
+   ],
+   "size": [
+    300,
+    26
+   ],
+   "flags": {},
+   "order": 31,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "MaskToImage"
+   },
+   "inputs": [
+    {
+     "localized_name": "mask",
+     "name": "mask",
+     "type": "MASK",
+     "link": 25
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "IMAGE",
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      26
+     ]
+    }
+   ],
+   "title": "mask image A"
+  },
+  {
+   "id": 20,
+   "type": "PreviewImage",
+   "pos": [
+    860,
+    780
+   ],
+   "size": [
+    300,
+    340
+   ],
+   "flags": {},
+   "order": 35,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "PreviewImage"
+   },
+   "inputs": [
+    {
+     "localized_name": "images",
+     "name": "images",
+     "type": "IMAGE",
+     "link": 26
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "images",
+     "name": "images",
+     "type": "IMAGE",
+     "links": []
+    }
+   ],
+   "title": "Mask A preview"
+  },
+  {
+   "id": 21,
+   "type": "MaskToImage",
+   "pos": [
+    2700,
+    1300
+   ],
+   "size": [
+    300,
+    26
+   ],
+   "flags": {},
+   "order": 30,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "MaskToImage"
+   },
+   "inputs": [
+    {
+     "localized_name": "mask",
+     "name": "mask",
+     "type": "MASK",
+     "link": 27
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "IMAGE",
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      28
+     ]
+    }
+   ],
+   "title": "mask image B"
+  },
+  {
+   "id": 22,
+   "type": "PreviewImage",
+   "pos": [
+    860,
+    1170
+   ],
+   "size": [
+    300,
+    340
+   ],
+   "flags": {},
+   "order": 34,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "PreviewImage"
+   },
+   "inputs": [
+    {
+     "localized_name": "images",
+     "name": "images",
+     "type": "IMAGE",
+     "link": 28
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "images",
+     "name": "images",
+     "type": "IMAGE",
+     "links": []
+    }
+   ],
+   "title": "Mask B preview"
+  },
+  {
+   "id": 23,
+   "type": "OMGAttentionInject",
+   "pos": [
+    3380,
+    780
+   ],
+   "size": [
+    300,
+    66
+   ],
+   "flags": {},
+   "order": 21,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "OMGAttentionInject"
+   },
+   "inputs": [
+    {
+     "localized_name": "model",
+     "name": "model",
+     "type": "MODEL",
+     "link": 29
+    },
+    {
+     "localized_name": "store",
+     "name": "store",
+     "type": "OMG_STORE",
+     "link": 30
+    },
+    {
+     "localized_name": "stage1",
+     "name": "stage1",
+     "type": "LATENT",
+     "link": 31
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "MODEL",
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      61
+     ]
+    }
+   ],
+   "title": "OMG Attention Inject"
+  },
+  {
+   "id": 24,
+   "type": "ConditioningTimestepsRange",
+   "pos": [
+    3380,
+    896
+   ],
+   "size": [
+    300,
+    122
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "ConditioningTimestepsRange"
+   },
+   "inputs": [
+    {
+     "localized_name": "start_percent",
+     "name": "start_percent",
+     "type": "FLOAT",
+     "widget": {
+      "name": "start_percent"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "end_percent",
+     "name": "end_percent",
+     "type": "FLOAT",
+     "widget": {
+      "name": "end_percent"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "TIMESTEPS_RANGE",
+     "name": "TIMESTEPS_RANGE",
+     "type": "TIMESTEPS_RANGE",
+     "links": [
+      49,
+      56
+     ]
+    },
+    {
+     "localized_name": "BEFORE_RANGE",
+     "name": "BEFORE_RANGE",
+     "type": "TIMESTEPS_RANGE",
+     "links": [
+      42
+     ]
+    },
+    {
+     "localized_name": "AFTER_RANGE",
+     "name": "AFTER_RANGE",
+     "type": "TIMESTEPS_RANGE",
+     "links": []
+    }
+   ],
+   "title": "after T*",
+   "widgets_values": [
+    0.3,
+    1
+   ],
+   "widgets_values_named": {
+    "start_percent": 0.3,
+    "end_percent": 1
+   }
+  },
+  {
+   "id": 25,
+   "type": "CreateHookLora",
+   "pos": [
+    1200,
+    780
+   ],
+   "size": [
+    420,
+    106
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "CreateHookLora"
+   },
+   "inputs": [
+    {
+     "localized_name": "lora_name",
+     "name": "lora_name",
+     "type": "COMBO",
+     "widget": {
+      "name": "lora_name"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "strength_model",
+     "name": "strength_model",
+     "type": "FLOAT",
+     "widget": {
+      "name": "strength_model"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "strength_clip",
+     "name": "strength_clip",
+     "type": "FLOAT",
+     "widget": {
+      "name": "strength_clip"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "prev_hooks",
+     "name": "prev_hooks",
+     "shape": 7,
+     "type": "HOOKS",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "HOOKS",
+     "name": "HOOKS",
+     "type": "HOOKS",
+     "links": [
+      33,
+      48,
+      68
+     ]
+    }
+   ],
+   "title": "LoRA A",
+   "widgets_values": [
+    "character_a.safetensors",
+    1,
+    1
+   ],
+   "widgets_values_named": {
+    "lora_name": "character_a.safetensors",
+    "strength_model": 1,
+    "strength_clip": 1
+   },
+   "color": "#332922",
+   "bgcolor": "#593930"
+  },
+  {
+   "id": 26,
+   "type": "SetClipHooks",
+   "pos": [
+    3040,
+    780
+   ],
+   "size": [
+    300,
+    102
+   ],
+   "flags": {},
+   "order": 12,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "SetClipHooks"
+   },
+   "inputs": [
+    {
+     "localized_name": "clip",
+     "name": "clip",
+     "type": "CLIP",
+     "link": 32
+    },
+    {
+     "localized_name": "apply_to_conds",
+     "name": "apply_to_conds",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "apply_to_conds"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "schedule_clip",
+     "name": "schedule_clip",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "schedule_clip"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "hooks",
+     "name": "hooks",
+     "shape": 7,
+     "type": "HOOKS",
+     "link": 33
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "CLIP",
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      34,
+      35
+     ]
+    }
+   ],
+   "title": "clip A",
+   "widgets_values": [
+    true,
+    false
+   ],
+   "widgets_values_named": {
+    "apply_to_conds": true,
+    "schedule_clip": false
+   }
+  },
+  {
+   "id": 27,
+   "type": "CLIPTextEncode",
+   "pos": [
+    1200,
+    936
+   ],
+   "size": [
+    420,
+    170
+   ],
+   "flags": {},
+   "order": 16,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "CLIPTextEncode"
+   },
+   "inputs": [
+    {
+     "localized_name": "text",
+     "name": "text",
+     "type": "STRING",
+     "widget": {
+      "name": "text"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "clip",
+     "name": "clip",
+     "type": "CLIP",
+     "link": 34
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "CONDITIONING",
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      45,
+      65
+     ]
+    }
+   ],
+   "title": "Prompt A (trigger word, class, scene)",
+   "widgets_values": [
+    "character_a, knight, duo, standing side by side, arm around shoulders, smile, full body, simple background"
+   ],
+   "widgets_values_named": {
+    "text": "character_a, knight, duo, standing side by side, arm around shoulders, smile, full body, simple background"
+   },
+   "color": "#332922",
+   "bgcolor": "#593930"
+  },
+  {
+   "id": 28,
+   "type": "CLIPTextEncode",
+   "pos": [
+    3040,
+    932
+   ],
+   "size": [
+    300,
+    130
+   ],
+   "flags": {},
+   "order": 17,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "CLIPTextEncode"
+   },
+   "inputs": [
+    {
+     "localized_name": "text",
+     "name": "text",
+     "type": "STRING",
+     "widget": {
+      "name": "text"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "clip",
+     "name": "clip",
+     "type": "CLIP",
+     "link": 35
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "CONDITIONING",
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      46,
+      66
+     ]
+    }
+   ],
+   "title": "Negative A",
+   "widgets_values": [
+    "lowres, bad anatomy, bad hands, extra digits, fewer digits, worst quality, jpeg artifacts, watermark"
+   ],
+   "widgets_values_named": {
+    "text": "lowres, bad anatomy, bad hands, extra digits, fewer digits, worst quality, jpeg artifacts, watermark"
+   }
+  },
+  {
+   "id": 29,
+   "type": "CreateHookLora",
+   "pos": [
+    1200,
+    1156
+   ],
+   "size": [
+    420,
+    106
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "CreateHookLora"
+   },
+   "inputs": [
+    {
+     "localized_name": "lora_name",
+     "name": "lora_name",
+     "type": "COMBO",
+     "widget": {
+      "name": "lora_name"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "strength_model",
+     "name": "strength_model",
+     "type": "FLOAT",
+     "widget": {
+      "name": "strength_model"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "strength_clip",
+     "name": "strength_clip",
+     "type": "FLOAT",
+     "widget": {
+      "name": "strength_clip"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "prev_hooks",
+     "name": "prev_hooks",
+     "shape": 7,
+     "type": "HOOKS",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "HOOKS",
+     "name": "HOOKS",
+     "type": "HOOKS",
+     "links": [
+      37,
+      55,
+      74
+     ]
+    }
+   ],
+   "title": "LoRA B",
+   "widgets_values": [
+    "character_b.safetensors",
+    1,
+    1
+   ],
+   "widgets_values_named": {
+    "lora_name": "character_b.safetensors",
+    "strength_model": 1,
+    "strength_clip": 1
+   },
+   "color": "#332922",
+   "bgcolor": "#593930"
+  },
+  {
+   "id": 30,
+   "type": "SetClipHooks",
+   "pos": [
+    3040,
+    1112
+   ],
+   "size": [
+    300,
+    102
+   ],
+   "flags": {},
+   "order": 13,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "SetClipHooks"
+   },
+   "inputs": [
+    {
+     "localized_name": "clip",
+     "name": "clip",
+     "type": "CLIP",
+     "link": 36
+    },
+    {
+     "localized_name": "apply_to_conds",
+     "name": "apply_to_conds",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "apply_to_conds"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "schedule_clip",
+     "name": "schedule_clip",
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "schedule_clip"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "hooks",
+     "name": "hooks",
+     "shape": 7,
+     "type": "HOOKS",
+     "link": 37
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "CLIP",
+     "name": "CLIP",
+     "type": "CLIP",
+     "links": [
+      38,
+      39
+     ]
+    }
+   ],
+   "title": "clip B",
+   "widgets_values": [
+    true,
+    false
+   ],
+   "widgets_values_named": {
+    "apply_to_conds": true,
+    "schedule_clip": false
+   }
+  },
+  {
+   "id": 31,
+   "type": "CLIPTextEncode",
+   "pos": [
+    1200,
+    1312
+   ],
+   "size": [
+    420,
+    170
+   ],
+   "flags": {},
+   "order": 18,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "CLIPTextEncode"
+   },
+   "inputs": [
+    {
+     "localized_name": "text",
+     "name": "text",
+     "type": "STRING",
+     "widget": {
+      "name": "text"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "clip",
+     "name": "clip",
+     "type": "CLIP",
+     "link": 38
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "CONDITIONING",
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      52,
+      71
+     ]
+    }
+   ],
+   "title": "Prompt B (trigger word, class, scene)",
+   "widgets_values": [
+    "character_b, wizard, duo, standing side by side, arm around shoulders, smile, full body, simple background"
+   ],
+   "widgets_values_named": {
+    "text": "character_b, wizard, duo, standing side by side, arm around shoulders, smile, full body, simple background"
+   },
+   "color": "#332922",
+   "bgcolor": "#593930"
+  },
+  {
+   "id": 32,
+   "type": "CLIPTextEncode",
+   "pos": [
+    3040,
+    1264
+   ],
+   "size": [
+    300,
+    130
+   ],
+   "flags": {},
+   "order": 19,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "CLIPTextEncode"
+   },
+   "inputs": [
+    {
+     "localized_name": "text",
+     "name": "text",
+     "type": "STRING",
+     "widget": {
+      "name": "text"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "clip",
+     "name": "clip",
+     "type": "CLIP",
+     "link": 39
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "CONDITIONING",
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      53,
+      72
+     ]
+    }
+   ],
+   "title": "Negative B",
+   "widgets_values": [
+    "lowres, bad anatomy, bad hands, extra digits, fewer digits, worst quality, jpeg artifacts, watermark"
+   ],
+   "widgets_values_named": {
+    "text": "lowres, bad anatomy, bad hands, extra digits, fewer digits, worst quality, jpeg artifacts, watermark"
+   }
+  },
+  {
+   "id": 33,
+   "type": "PairConditioningSetProperties",
+   "pos": [
+    3380,
+    1068
+   ],
+   "size": [
+    300,
+    162
+   ],
+   "flags": {},
+   "order": 15,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "PairConditioningSetProperties"
+   },
+   "inputs": [
+    {
+     "localized_name": "positive_NEW",
+     "name": "positive_NEW",
+     "type": "CONDITIONING",
+     "link": 40
+    },
+    {
+     "localized_name": "negative_NEW",
+     "name": "negative_NEW",
+     "type": "CONDITIONING",
+     "link": 41
+    },
+    {
+     "localized_name": "strength",
+     "name": "strength",
+     "type": "FLOAT",
+     "widget": {
+      "name": "strength"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "set_cond_area",
+     "name": "set_cond_area",
+     "type": "COMBO",
+     "widget": {
+      "name": "set_cond_area"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "mask",
+     "name": "mask",
+     "shape": 7,
+     "type": "MASK",
+     "link": null
+    },
+    {
+     "localized_name": "hooks",
+     "name": "hooks",
+     "shape": 7,
+     "type": "HOOKS",
+     "link": null
+    },
+    {
+     "localized_name": "timesteps",
+     "name": "timesteps",
+     "shape": 7,
+     "type": "TIMESTEPS_RANGE",
+     "link": 42
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "positive",
+     "name": "positive",
+     "type": "CONDITIONING",
+     "links": [
+      43
+     ]
+    },
+    {
+     "localized_name": "negative",
+     "name": "negative",
+     "type": "CONDITIONING",
+     "links": [
+      44
+     ]
+    }
+   ],
+   "title": "stage 2 global",
+   "widgets_values": [
+    1,
+    "default"
+   ],
+   "widgets_values_named": {
+    "strength": 1,
+    "set_cond_area": "default"
+   }
+  },
+  {
+   "id": 34,
+   "type": "PairConditioningSetPropertiesAndCombine",
+   "pos": [
+    3720,
+    780
+   ],
+   "size": [
+    300,
+    202
+   ],
+   "flags": {},
+   "order": 32,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "PairConditioningSetPropertiesAndCombine"
+   },
+   "inputs": [
+    {
+     "localized_name": "positive",
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 43
+    },
+    {
+     "localized_name": "negative",
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 44
+    },
+    {
+     "localized_name": "positive_NEW",
+     "name": "positive_NEW",
+     "type": "CONDITIONING",
+     "link": 45
+    },
+    {
+     "localized_name": "negative_NEW",
+     "name": "negative_NEW",
+     "type": "CONDITIONING",
+     "link": 46
+    },
+    {
+     "localized_name": "strength",
+     "name": "strength",
+     "type": "FLOAT",
+     "widget": {
+      "name": "strength"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "set_cond_area",
+     "name": "set_cond_area",
+     "type": "COMBO",
+     "widget": {
+      "name": "set_cond_area"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "mask",
+     "name": "mask",
+     "shape": 7,
+     "type": "MASK",
+     "link": 47
+    },
+    {
+     "localized_name": "hooks",
+     "name": "hooks",
+     "shape": 7,
+     "type": "HOOKS",
+     "link": 48
+    },
+    {
+     "localized_name": "timesteps",
+     "name": "timesteps",
+     "shape": 7,
+     "type": "TIMESTEPS_RANGE",
+     "link": 49
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "positive",
+     "name": "positive",
+     "type": "CONDITIONING",
+     "links": [
+      50
+     ]
+    },
+    {
+     "localized_name": "negative",
+     "name": "negative",
+     "type": "CONDITIONING",
+     "links": [
+      51
+     ]
+    }
+   ],
+   "title": "stage 2 A",
+   "widgets_values": [
+    1,
+    "default"
+   ],
+   "widgets_values_named": {
+    "strength": 1,
+    "set_cond_area": "default"
+   }
+  },
+  {
+   "id": 35,
+   "type": "PairConditioningSetPropertiesAndCombine",
+   "pos": [
+    3720,
+    1032
+   ],
+   "size": [
+    300,
+    202
+   ],
+   "flags": {},
+   "order": 36,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "PairConditioningSetPropertiesAndCombine"
+   },
+   "inputs": [
+    {
+     "localized_name": "positive",
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 50
+    },
+    {
+     "localized_name": "negative",
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 51
+    },
+    {
+     "localized_name": "positive_NEW",
+     "name": "positive_NEW",
+     "type": "CONDITIONING",
+     "link": 52
+    },
+    {
+     "localized_name": "negative_NEW",
+     "name": "negative_NEW",
+     "type": "CONDITIONING",
+     "link": 53
+    },
+    {
+     "localized_name": "strength",
+     "name": "strength",
+     "type": "FLOAT",
+     "widget": {
+      "name": "strength"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "set_cond_area",
+     "name": "set_cond_area",
+     "type": "COMBO",
+     "widget": {
+      "name": "set_cond_area"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "mask",
+     "name": "mask",
+     "shape": 7,
+     "type": "MASK",
+     "link": 54
+    },
+    {
+     "localized_name": "hooks",
+     "name": "hooks",
+     "shape": 7,
+     "type": "HOOKS",
+     "link": 55
+    },
+    {
+     "localized_name": "timesteps",
+     "name": "timesteps",
+     "shape": 7,
+     "type": "TIMESTEPS_RANGE",
+     "link": 56
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "positive",
+     "name": "positive",
+     "type": "CONDITIONING",
+     "links": [
+      57
+     ]
+    },
+    {
+     "localized_name": "negative",
+     "name": "negative",
+     "type": "CONDITIONING",
+     "links": [
+      58
+     ]
+    }
+   ],
+   "title": "stage 2 B",
+   "widgets_values": [
+    1,
+    "default"
+   ],
+   "widgets_values_named": {
+    "strength": 1,
+    "set_cond_area": "default"
+   }
+  },
+  {
+   "id": 36,
+   "type": "PairConditioningSetDefaultCombine",
+   "pos": [
+    3720,
+    1284
+   ],
+   "size": [
+    300,
+    106
+   ],
+   "flags": {},
+   "order": 38,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "PairConditioningSetDefaultCombine"
+   },
+   "inputs": [
+    {
+     "localized_name": "positive",
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 57
+    },
+    {
+     "localized_name": "negative",
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 58
+    },
+    {
+     "localized_name": "positive_DEFAULT",
+     "name": "positive_DEFAULT",
+     "type": "CONDITIONING",
+     "link": 59
+    },
+    {
+     "localized_name": "negative_DEFAULT",
+     "name": "negative_DEFAULT",
+     "type": "CONDITIONING",
+     "link": 60
+    },
+    {
+     "localized_name": "hooks",
+     "name": "hooks",
+     "shape": 7,
+     "type": "HOOKS",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "positive",
+     "name": "positive",
+     "type": "CONDITIONING",
+     "links": [
+      62
+     ]
+    },
+    {
+     "localized_name": "negative",
+     "name": "negative",
+     "type": "CONDITIONING",
+     "links": [
+      63
+     ]
+    }
+   ],
+   "title": "stage 2 background"
+  },
+  {
+   "id": 37,
+   "type": "KSampler",
+   "pos": [
+    4060,
+    780
+   ],
+   "size": [
+    300,
+    262
+   ],
+   "flags": {},
+   "order": 40,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "KSampler"
+   },
+   "inputs": [
+    {
+     "localized_name": "model",
+     "name": "model",
+     "type": "MODEL",
+     "link": 61
+    },
+    {
+     "localized_name": "seed",
+     "name": "seed",
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": 88
+    },
+    {
+     "localized_name": "steps",
+     "name": "steps",
+     "type": "INT",
+     "widget": {
+      "name": "steps"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "cfg",
+     "name": "cfg",
+     "type": "FLOAT",
+     "widget": {
+      "name": "cfg"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "sampler_name",
+     "name": "sampler_name",
+     "type": "COMBO",
+     "widget": {
+      "name": "sampler_name"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "scheduler",
+     "name": "scheduler",
+     "type": "COMBO",
+     "widget": {
+      "name": "scheduler"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "positive",
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 62
+    },
+    {
+     "localized_name": "negative",
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 63
+    },
+    {
+     "localized_name": "latent_image",
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 64
+    },
+    {
+     "localized_name": "denoise",
+     "name": "denoise",
+     "type": "FLOAT",
+     "widget": {
+      "name": "denoise"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "LATENT",
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      79
+     ]
+    }
+   ],
+   "title": "Step 2 sampler",
+   "widgets_values": [
+    202,
+    "fixed",
+    20,
+    5,
+    "euler_ancestral",
+    "normal",
+    1
+   ],
+   "widgets_values_named": {
+    "seed": 202,
+    "control_after_generate": "fixed",
+    "steps": 20,
+    "cfg": 5,
+    "sampler_name": "euler_ancestral",
+    "scheduler": "normal",
+    "denoise": 1
+   }
+  },
+  {
+   "id": 38,
+   "type": "PairConditioningSetProperties",
+   "pos": [
+    4400,
+    780
+   ],
+   "size": [
+    300,
+    162
+   ],
+   "flags": {},
+   "order": 33,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "PairConditioningSetProperties"
+   },
+   "inputs": [
+    {
+     "localized_name": "positive_NEW",
+     "name": "positive_NEW",
+     "type": "CONDITIONING",
+     "link": 65
+    },
+    {
+     "localized_name": "negative_NEW",
+     "name": "negative_NEW",
+     "type": "CONDITIONING",
+     "link": 66
+    },
+    {
+     "localized_name": "strength",
+     "name": "strength",
+     "type": "FLOAT",
+     "widget": {
+      "name": "strength"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "set_cond_area",
+     "name": "set_cond_area",
+     "type": "COMBO",
+     "widget": {
+      "name": "set_cond_area"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "mask",
+     "name": "mask",
+     "shape": 7,
+     "type": "MASK",
+     "link": 67
+    },
+    {
+     "localized_name": "hooks",
+     "name": "hooks",
+     "shape": 7,
+     "type": "HOOKS",
+     "link": 68
+    },
+    {
+     "localized_name": "timesteps",
+     "name": "timesteps",
+     "shape": 7,
+     "type": "TIMESTEPS_RANGE",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "positive",
+     "name": "positive",
+     "type": "CONDITIONING",
+     "links": [
+      69
+     ]
+    },
+    {
+     "localized_name": "negative",
+     "name": "negative",
+     "type": "CONDITIONING",
+     "links": [
+      70
+     ]
+    }
+   ],
+   "title": "hires A",
+   "widgets_values": [
+    1,
+    "default"
+   ],
+   "widgets_values_named": {
+    "strength": 1,
+    "set_cond_area": "default"
+   }
+  },
+  {
+   "id": 39,
+   "type": "PairConditioningSetPropertiesAndCombine",
+   "pos": [
+    4400,
+    992
+   ],
+   "size": [
+    300,
+    202
+   ],
+   "flags": {},
+   "order": 37,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "PairConditioningSetPropertiesAndCombine"
+   },
+   "inputs": [
+    {
+     "localized_name": "positive",
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 69
+    },
+    {
+     "localized_name": "negative",
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 70
+    },
+    {
+     "localized_name": "positive_NEW",
+     "name": "positive_NEW",
+     "type": "CONDITIONING",
+     "link": 71
+    },
+    {
+     "localized_name": "negative_NEW",
+     "name": "negative_NEW",
+     "type": "CONDITIONING",
+     "link": 72
+    },
+    {
+     "localized_name": "strength",
+     "name": "strength",
+     "type": "FLOAT",
+     "widget": {
+      "name": "strength"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "set_cond_area",
+     "name": "set_cond_area",
+     "type": "COMBO",
+     "widget": {
+      "name": "set_cond_area"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "mask",
+     "name": "mask",
+     "shape": 7,
+     "type": "MASK",
+     "link": 73
+    },
+    {
+     "localized_name": "hooks",
+     "name": "hooks",
+     "shape": 7,
+     "type": "HOOKS",
+     "link": 74
+    },
+    {
+     "localized_name": "timesteps",
+     "name": "timesteps",
+     "shape": 7,
+     "type": "TIMESTEPS_RANGE",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "positive",
+     "name": "positive",
+     "type": "CONDITIONING",
+     "links": [
+      75
+     ]
+    },
+    {
+     "localized_name": "negative",
+     "name": "negative",
+     "type": "CONDITIONING",
+     "links": [
+      76
+     ]
+    }
+   ],
+   "title": "hires B",
+   "widgets_values": [
+    1,
+    "default"
+   ],
+   "widgets_values_named": {
+    "strength": 1,
+    "set_cond_area": "default"
+   }
+  },
+  {
+   "id": 40,
+   "type": "PairConditioningSetDefaultCombine",
+   "pos": [
+    4400,
+    1244
+   ],
+   "size": [
+    300,
+    106
+   ],
+   "flags": {},
+   "order": 39,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "PairConditioningSetDefaultCombine"
+   },
+   "inputs": [
+    {
+     "localized_name": "positive",
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 75
+    },
+    {
+     "localized_name": "negative",
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 76
+    },
+    {
+     "localized_name": "positive_DEFAULT",
+     "name": "positive_DEFAULT",
+     "type": "CONDITIONING",
+     "link": 77
+    },
+    {
+     "localized_name": "negative_DEFAULT",
+     "name": "negative_DEFAULT",
+     "type": "CONDITIONING",
+     "link": 78
+    },
+    {
+     "localized_name": "hooks",
+     "name": "hooks",
+     "shape": 7,
+     "type": "HOOKS",
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "positive",
+     "name": "positive",
+     "type": "CONDITIONING",
+     "links": [
+      81
+     ]
+    },
+    {
+     "localized_name": "negative",
+     "name": "negative",
+     "type": "CONDITIONING",
+     "links": [
+      82
+     ]
+    }
+   ],
+   "title": "hires background"
+  },
+  {
+   "id": 41,
+   "type": "LatentUpscaleBy",
+   "pos": [
+    4060,
+    1092
+   ],
+   "size": [
+    300,
+    82
+   ],
+   "flags": {},
+   "order": 41,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "LatentUpscaleBy"
+   },
+   "inputs": [
+    {
+     "localized_name": "samples",
+     "name": "samples",
+     "type": "LATENT",
+     "link": 79
+    },
+    {
+     "localized_name": "upscale_method",
+     "name": "upscale_method",
+     "type": "COMBO",
+     "widget": {
+      "name": "upscale_method"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "scale_by",
+     "name": "scale_by",
+     "type": "FLOAT",
+     "widget": {
+      "name": "scale_by"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "LATENT",
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      83
+     ]
+    }
+   ],
+   "title": "upscale",
+   "widgets_values": [
+    "bislerp",
+    1.5
+   ],
+   "widgets_values_named": {
+    "upscale_method": "bislerp",
+    "scale_by": 1.5
+   }
+  },
+  {
+   "id": 42,
+   "type": "KSampler",
+   "pos": [
+    4740,
+    780
+   ],
+   "size": [
+    300,
+    262
+   ],
+   "flags": {},
+   "order": 42,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "KSampler"
+   },
+   "inputs": [
+    {
+     "localized_name": "model",
+     "name": "model",
+     "type": "MODEL",
+     "link": 80
+    },
+    {
+     "localized_name": "seed",
+     "name": "seed",
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": 89
+    },
+    {
+     "localized_name": "steps",
+     "name": "steps",
+     "type": "INT",
+     "widget": {
+      "name": "steps"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "cfg",
+     "name": "cfg",
+     "type": "FLOAT",
+     "widget": {
+      "name": "cfg"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "sampler_name",
+     "name": "sampler_name",
+     "type": "COMBO",
+     "widget": {
+      "name": "sampler_name"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "scheduler",
+     "name": "scheduler",
+     "type": "COMBO",
+     "widget": {
+      "name": "scheduler"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "positive",
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 81
+    },
+    {
+     "localized_name": "negative",
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 82
+    },
+    {
+     "localized_name": "latent_image",
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 83
+    },
+    {
+     "localized_name": "denoise",
+     "name": "denoise",
+     "type": "FLOAT",
+     "widget": {
+      "name": "denoise"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "LATENT",
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      84
+     ]
+    }
+   ],
+   "title": "Hires sampler",
+   "widgets_values": [
+    202,
+    "fixed",
+    12,
+    5,
+    "euler_ancestral",
+    "normal",
+    0.35
+   ],
+   "widgets_values_named": {
+    "seed": 202,
+    "control_after_generate": "fixed",
+    "steps": 12,
+    "cfg": 5,
+    "sampler_name": "euler_ancestral",
+    "scheduler": "normal",
+    "denoise": 0.35
+   }
+  },
+  {
+   "id": 43,
+   "type": "VAEDecode",
+   "pos": [
+    4740,
+    1092
+   ],
+   "size": [
+    300,
+    46
+   ],
+   "flags": {},
+   "order": 43,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "VAEDecode"
+   },
+   "inputs": [
+    {
+     "localized_name": "samples",
+     "name": "samples",
+     "type": "LATENT",
+     "link": 84
+    },
+    {
+     "localized_name": "vae",
+     "name": "vae",
+     "type": "VAE",
+     "link": 85
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "IMAGE",
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      86
+     ]
+    }
+   ],
+   "title": "Decode final"
+  },
+  {
+   "id": 44,
+   "type": "SaveImage",
+   "pos": [
+    1660,
+    780
+   ],
+   "size": [
+    600,
+    800
+   ],
+   "flags": {},
+   "order": 44,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "SaveImage"
+   },
+   "inputs": [
+    {
+     "localized_name": "images",
+     "name": "images",
+     "type": "IMAGE",
+     "link": 86
+    },
+    {
+     "localized_name": "filename_prefix",
+     "name": "filename_prefix",
+     "type": "STRING",
+     "widget": {
+      "name": "filename_prefix"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "images",
+     "name": "images",
+     "type": "IMAGE",
+     "links": []
+    }
+   ],
+   "title": "Final image",
+   "widgets_values": [
+    "omg/final"
+   ],
+   "widgets_values_named": {
+    "filename_prefix": "omg/final"
+   }
+  },
+  {
+   "id": 45,
+   "type": "PrimitiveInt",
+   "pos": [
+    500,
+    364
+   ],
+   "size": [
+    320,
+    82
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [
+    {
+     "localized_name": "value",
+     "name": "value",
+     "type": "INT",
+     "widget": {
+      "name": "value"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "INT",
+     "name": "INT",
+     "type": "INT",
+     "links": [
+      87,
+      88,
+      89
+     ]
+    }
+   ],
+   "title": "Seed",
+   "properties": {
+    "Node name for S&R": "PrimitiveInt"
+   },
+   "widgets_values": [
+    202,
+    "fixed"
+   ],
+   "widgets_values_named": {
+    "value": 202,
+    "control_after_generate": "fixed"
+   },
+   "color": "#332922",
+   "bgcolor": "#593930"
+  },
+  {
+   "id": 46,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    60
+   ],
+   "size": [
+    460,
+    560
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "title": "How to do step 1",
+   "properties": {},
+   "widgets_values": [
+    "# Step 1: find a pose\n\nThis step makes an image with **no LoRA**. It gives the pose and the layout.\n\n**You need**\n\n- An SDXL checkpoint in `ComfyUI/models/checkpoints/`. Use the one that your LoRAs were made for. If you have none, try [Illustrious XL](https://huggingface.co/OnomaAIResearch/Illustrious-xl-early-release-v0).\n- Two character LoRAs in `ComfyUI/models/loras/`.\n\n**Do this**\n\n1. Select your checkpoint in the red node **Checkpoint**.\n2. Write the scene in **Scene prompt**: both characters, the pose, the background. Do not write LoRA trigger words here.\n3. Click **Run**.\n4. If you do not like the pose, change the number in **Seed** and click **Run** again.\n5. When you like the pose, stop here. **Do not change the seed, the prompt, or the sampler settings after this.** Go to step 2.\n"
+   ],
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 47,
+   "type": "MarkdownNote",
+   "pos": [
+    0,
+    780
+   ],
+   "size": [
+    460,
+    800
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "title": "How to do step 2",
+   "properties": {},
+   "widgets_values": [
+    "# Step 2: add the two characters\n\nThis step is **off** when you open the workflow. Do step 1 first.\n\n**You need**\n\n- The SAM3 model: [download sam3.1_multiplex_fp16.safetensors](https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors) and put it in `ComfyUI/models/checkpoints/`. SAM3 finds each character and makes the masks.\n\n**Set the characters**\n\n1. In **Find A** and **Find B**, write one or two words that describe each character in the image from step 1, for example `knight`.\n2. Select your LoRAs in **LoRA A** and **LoRA B**.\n3. In **Prompt A** and **Prompt B**, replace `character_a` and `character_b` with the trigger words of your LoRAs. Then write the class and the scene.\n\n**Run**\n\n4. Turn on step 2: right-click the title of the group **Step 2**, then select **Set Group Nodes to Always**.\n5. Click **Run**.\n6. Look at the two mask previews. Each mask must cover one character. If a mask is wrong, change the words in **Find A** or **Find B**.\n\n**If the result is wrong**\n\n- The characters have no effect from their LoRA: check the trigger words.\n- The pose changed: step 1 and step 2 must have the same steps, cfg, sampler, and scheduler.\n\nTo look for a new pose, turn step 2 off again: **Set Group Nodes to Never**."
+   ],
+   "color": "#432",
+   "bgcolor": "#653"
+  }
+ ],
+ "links": [
+  [
+   1,
+   1,
+   1,
+   3,
+   1,
+   "CLIP"
+  ],
+  [
+   2,
+   1,
+   1,
+   4,
+   1,
+   "CLIP"
+  ],
+  [
+   3,
+   1,
+   0,
+   5,
+   0,
+   "MODEL"
+  ],
+  [
+   4,
+   5,
+   0,
+   6,
+   0,
+   "MODEL"
+  ],
+  [
+   5,
+   3,
+   0,
+   6,
+   6,
+   "CONDITIONING"
+  ],
+  [
+   6,
+   4,
+   0,
+   6,
+   7,
+   "CONDITIONING"
+  ],
+  [
+   7,
+   2,
+   0,
+   6,
+   8,
+   "LATENT"
+  ],
+  [
+   8,
+   6,
+   0,
+   7,
+   0,
+   "LATENT"
+  ],
+  [
+   9,
+   1,
+   2,
+   7,
+   1,
+   "VAE"
+  ],
+  [
+   10,
+   7,
+   0,
+   8,
+   0,
+   "IMAGE"
+  ],
+  [
+   11,
+   9,
+   1,
+   10,
+   1,
+   "CLIP"
+  ],
+  [
+   12,
+   9,
+   0,
+   11,
+   0,
+   "MODEL"
+  ],
+  [
+   13,
+   7,
+   0,
+   11,
+   1,
+   "IMAGE"
+  ],
+  [
+   14,
+   10,
+   0,
+   11,
+   5,
+   "CONDITIONING"
+  ],
+  [
+   15,
+   11,
+   0,
+   12,
+   0,
+   "MASK"
+  ],
+  [
+   16,
+   12,
+   0,
+   13,
+   0,
+   "MASK"
+  ],
+  [
+   17,
+   9,
+   1,
+   14,
+   1,
+   "CLIP"
+  ],
+  [
+   18,
+   9,
+   0,
+   15,
+   0,
+   "MODEL"
+  ],
+  [
+   19,
+   7,
+   0,
+   15,
+   1,
+   "IMAGE"
+  ],
+  [
+   20,
+   14,
+   0,
+   15,
+   5,
+   "CONDITIONING"
+  ],
+  [
+   21,
+   15,
+   0,
+   16,
+   0,
+   "MASK"
+  ],
+  [
+   22,
+   16,
+   0,
+   17,
+   0,
+   "MASK"
+  ],
+  [
+   23,
+   13,
+   0,
+   18,
+   0,
+   "MASK"
+  ],
+  [
+   24,
+   17,
+   0,
+   18,
+   1,
+   "MASK"
+  ],
+  [
+   25,
+   18,
+   0,
+   19,
+   0,
+   "MASK"
+  ],
+  [
+   26,
+   19,
+   0,
+   20,
+   0,
+   "IMAGE"
+  ],
+  [
+   27,
+   17,
+   0,
+   21,
+   0,
+   "MASK"
+  ],
+  [
+   28,
+   21,
+   0,
+   22,
+   0,
+   "IMAGE"
+  ],
+  [
+   29,
+   1,
+   0,
+   23,
+   0,
+   "MODEL"
+  ],
+  [
+   30,
+   5,
+   1,
+   23,
+   1,
+   "OMG_STORE"
+  ],
+  [
+   31,
+   6,
+   0,
+   23,
+   2,
+   "LATENT"
+  ],
+  [
+   32,
+   1,
+   1,
+   26,
+   0,
+   "CLIP"
+  ],
+  [
+   33,
+   25,
+   0,
+   26,
+   3,
+   "HOOKS"
+  ],
+  [
+   34,
+   26,
+   0,
+   27,
+   1,
+   "CLIP"
+  ],
+  [
+   35,
+   26,
+   0,
+   28,
+   1,
+   "CLIP"
+  ],
+  [
+   36,
+   1,
+   1,
+   30,
+   0,
+   "CLIP"
+  ],
+  [
+   37,
+   29,
+   0,
+   30,
+   3,
+   "HOOKS"
+  ],
+  [
+   38,
+   30,
+   0,
+   31,
+   1,
+   "CLIP"
+  ],
+  [
+   39,
+   30,
+   0,
+   32,
+   1,
+   "CLIP"
+  ],
+  [
+   40,
+   3,
+   0,
+   33,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   41,
+   4,
+   0,
+   33,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   42,
+   24,
+   1,
+   33,
+   6,
+   "TIMESTEPS_RANGE"
+  ],
+  [
+   43,
+   33,
+   0,
+   34,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   44,
+   33,
+   1,
+   34,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   45,
+   27,
+   0,
+   34,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   46,
+   28,
+   0,
+   34,
+   3,
+   "CONDITIONING"
+  ],
+  [
+   47,
+   18,
+   0,
+   34,
+   6,
+   "MASK"
+  ],
+  [
+   48,
+   25,
+   0,
+   34,
+   7,
+   "HOOKS"
+  ],
+  [
+   49,
+   24,
+   0,
+   34,
+   8,
+   "TIMESTEPS_RANGE"
+  ],
+  [
+   50,
+   34,
+   0,
+   35,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   51,
+   34,
+   1,
+   35,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   52,
+   31,
+   0,
+   35,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   53,
+   32,
+   0,
+   35,
+   3,
+   "CONDITIONING"
+  ],
+  [
+   54,
+   17,
+   0,
+   35,
+   6,
+   "MASK"
+  ],
+  [
+   55,
+   29,
+   0,
+   35,
+   7,
+   "HOOKS"
+  ],
+  [
+   56,
+   24,
+   0,
+   35,
+   8,
+   "TIMESTEPS_RANGE"
+  ],
+  [
+   57,
+   35,
+   0,
+   36,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   58,
+   35,
+   1,
+   36,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   59,
+   3,
+   0,
+   36,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   60,
+   4,
+   0,
+   36,
+   3,
+   "CONDITIONING"
+  ],
+  [
+   61,
+   23,
+   0,
+   37,
+   0,
+   "MODEL"
+  ],
+  [
+   62,
+   36,
+   0,
+   37,
+   6,
+   "CONDITIONING"
+  ],
+  [
+   63,
+   36,
+   1,
+   37,
+   7,
+   "CONDITIONING"
+  ],
+  [
+   64,
+   2,
+   0,
+   37,
+   8,
+   "LATENT"
+  ],
+  [
+   65,
+   27,
+   0,
+   38,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   66,
+   28,
+   0,
+   38,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   67,
+   18,
+   0,
+   38,
+   4,
+   "MASK"
+  ],
+  [
+   68,
+   25,
+   0,
+   38,
+   5,
+   "HOOKS"
+  ],
+  [
+   69,
+   38,
+   0,
+   39,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   70,
+   38,
+   1,
+   39,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   71,
+   31,
+   0,
+   39,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   72,
+   32,
+   0,
+   39,
+   3,
+   "CONDITIONING"
+  ],
+  [
+   73,
+   17,
+   0,
+   39,
+   6,
+   "MASK"
+  ],
+  [
+   74,
+   29,
+   0,
+   39,
+   7,
+   "HOOKS"
+  ],
+  [
+   75,
+   39,
+   0,
+   40,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   76,
+   39,
+   1,
+   40,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   77,
+   3,
+   0,
+   40,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   78,
+   4,
+   0,
+   40,
+   3,
+   "CONDITIONING"
+  ],
+  [
+   79,
+   37,
+   0,
+   41,
+   0,
+   "LATENT"
+  ],
+  [
+   80,
+   1,
+   0,
+   42,
+   0,
+   "MODEL"
+  ],
+  [
+   81,
+   40,
+   0,
+   42,
+   6,
+   "CONDITIONING"
+  ],
+  [
+   82,
+   40,
+   1,
+   42,
+   7,
+   "CONDITIONING"
+  ],
+  [
+   83,
+   41,
+   0,
+   42,
+   8,
+   "LATENT"
+  ],
+  [
+   84,
+   42,
+   0,
+   43,
+   0,
+   "LATENT"
+  ],
+  [
+   85,
+   1,
+   2,
+   43,
+   1,
+   "VAE"
+  ],
+  [
+   86,
+   43,
+   0,
+   44,
+   0,
+   "IMAGE"
+  ],
+  [
+   87,
+   45,
+   0,
+   6,
+   1,
+   "INT"
+  ],
+  [
+   88,
+   45,
+   0,
+   37,
+   1,
+   "INT"
+  ],
+  [
+   89,
+   45,
+   0,
+   42,
+   1,
+   "INT"
+  ]
+ ],
+ "groups": [
+  {
+   "id": 1,
+   "title": "Step 1: find a pose",
+   "bounding": [
+    -20,
+    -20,
+    2140,
+    660
+   ],
+   "color": "#3f789e",
+   "font_size": 24,
+   "flags": {}
+  },
+  {
+   "id": 2,
+   "title": "Step 2: add the two characters (off when you open the workflow)",
+   "bounding": [
+    -40,
+    680,
+    5120,
+    940
+   ],
+   "color": "#a1309b",
+   "font_size": 24,
+   "flags": {}
+  },
+  {
+   "id": 3,
+   "title": "Inside step 2: you do not need to change this part",
+   "bounding": [
+    2340,
+    700,
+    2720,
+    822
+   ],
+   "color": "#444",
+   "font_size": 24,
+   "flags": {}
+  }
+ ],
+ "config": {},
+ "extra": {},
+ "version": 0.4
+}

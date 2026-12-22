@@ -1,4 +1,6 @@
-"""Build example_workflows/omg_two_characters_api.json (ComfyUI API format).
+"""Build tools/omg_two_characters_api.json (ComfyUI API format).
+
+The API file is for scripts and tests. Users load example_workflows/omg_two_characters.json (UI format).
 
 Run: python3 tools/build_example.py. Edit the constants, not the JSON.
 """
@@ -17,6 +19,7 @@ PROMPT_B = f"character_b, wizard, duo, {SCENE}"
 NEGATIVE = "lowres, bad anatomy, bad hands, extra digits, fewer digits, worst quality, jpeg artifacts, watermark"
 SEED, T_STAR, HIRES_DENOISE = 202, 0.3, 0.35
 SAMPLER = {"steps": 20, "cfg": 5, "sampler_name": "euler_ancestral", "scheduler": "normal"}
+HIRES_SAMPLER = {**SAMPLER, "steps": 12}  # at denoise 0.35, 20 steps give no visible gain
 
 g = {}
 
@@ -148,11 +151,11 @@ node(
     latent_image=["upscale", 0],
     seed=SEED,
     denoise=HIRES_DENOISE,
-    **SAMPLER,
+    **HIRES_SAMPLER,
 )
 node("final image", "VAEDecode", samples=["hires", 0], vae=[ck, 2])
 node("save final", "SaveImage", images=["final image", 0], filename_prefix="omg/final")
 
-out = pathlib.Path(__file__).resolve().parents[1] / "example_workflows" / "omg_two_characters_api.json"
+out = pathlib.Path(__file__).resolve().parent / "omg_two_characters_api.json"
 out.write_text(json.dumps(g, indent=2) + "\n")
 print("wrote", out, len(g), "nodes")

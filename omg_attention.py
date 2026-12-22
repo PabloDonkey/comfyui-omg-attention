@@ -14,6 +14,9 @@ keep their own attention. The patch uses each stored map once and then frees it.
 
 import torch
 
+# The value of comfy.patcher_extension.WrappersMP.OUTER_SAMPLE. A literal, so the tests run without ComfyUI.
+OUTER_SAMPLE = "outer_sample"
+
 # The UNet blocks that can hold cross-attention. A block with no attention never calls the patch.
 BLOCKS = [("input", i) for i in range(12)] + [("middle", 0)] + [("output", i) for i in range(12)]
 
@@ -35,12 +38,33 @@ class Store:
         )
 
 
-def _fingerprint(k_row):
-    return k_row[:, :16].float().cpu()
+def _fingerprints(k):
+    """One fingerprint for each row of the batch, with one copy from the GPU."""
+    return k[:, :, :16].float().cpu()
+
+
+def _take_match(entries, fingerprint, shape):
+    """Remove and return the first stored map with this fingerprint and shape, or None."""
+    for j, (stored, probs) in enumerate(entries):
+        if (
+            stored.shape == fingerprint.shape
+            and probs.shape == shape
+            and torch.allclose(stored, fingerprint, atol=1e-2, rtol=1e-2)
+        ):
+            return entries.pop(j)[1]
+    return None
 
 
 def _heads(t, b, heads):
     return t.view(b, -1, heads, t.shape[-1] // heads).transpose(1, 2)
+
+
+def _attention(q, k, v, heads):
+    b = q.shape[0]
+    out = torch.nn.functional.scaled_dot_product_attention(
+        _heads(q, b, heads), _heads(k, b, heads), _heads(v, b, heads)
+    )
+    return out.transpose(1, 2).reshape(b, -1, q.shape[-1])
 
 
 def _probs(q, k, heads):
@@ -70,57 +94,60 @@ class Patch:
         heads = extra["n_heads"]
         if sigma > self.store.sigma_start * (1 + 1e-4):
             # Before T*, stage 1 and stage 2 are the same computation: nothing to store or inject.
-            b = q.shape[0]
-            out = torch.nn.functional.scaled_dot_product_attention(
-                _heads(q, b, heads), _heads(k, b, heads), _heads(v, b, heads)
-            )
-            return out.transpose(1, 2).reshape(b, -1, q.shape[-1])
+            return _attention(q, k, v, heads)
         block = extra.get("block") or ("?", 0)
         key = (round(sigma, 5), block[0], block[1], extra.get("block_index", 0))
-        probs = _probs(q, k, heads)
         if self.mode == "store":
-            entries = self.store.maps.setdefault(key, [])
-            for i in range(q.shape[0]):
-                entries.append((_fingerprint(k[i]), probs[i].half().cpu()))
-                self.store.stored += 1
-        else:
-            self._inject(key, k, probs)
+            return self._save(key, q, k, v, heads)
+        return self._inject(key, q, k, v, heads)
+
+    def _save(self, key, q, k, v, heads):
+        probs = _probs(q, k, heads)
+        entries = self.store.maps.setdefault(key, [])
+        entries.extend(zip(_fingerprints(k), probs.half().cpu(), strict=True))
+        self.store.stored += q.shape[0]
         return _apply(probs, v, heads, q.dtype)
 
-    def _inject(self, key, k, probs):
+    def _inject(self, key, q, k, v, heads):
         entries = self.store.maps.get(key, [])
-        for i in range(k.shape[0]):
-            fp = _fingerprint(k[i])
-            for j, (sfp, sprobs) in enumerate(entries):
-                if (
-                    sfp.shape == fp.shape
-                    and sprobs.shape == probs[i].shape
-                    and torch.allclose(sfp, fp, atol=1e-2, rtol=1e-2)
-                ):
-                    probs[i] = sprobs.to(probs.device, probs.dtype)
-                    entries.pop(j)
-                    self.store.injected += 1
-                    break
-            else:
-                self.store.missed += 1  # a LoRA (hooked) pass, or a pass with other keys
+        shape = (heads, q.shape[1], k.shape[1])
+        found = [_take_match(entries, fp, shape) for fp in _fingerprints(k)] if entries else [None] * k.shape[0]
+        hits = [i for i, probs in enumerate(found) if probs is not None]
+        self.store.injected += len(hits)
+        self.store.missed += len(found) - len(hits)  # a LoRA (hooked) pass, or a pass with other keys
+        if len(hits) == len(found):
+            return _apply(torch.stack(found).to(v.device), v, heads, q.dtype)
+        # The full map of a pass is slow to make, so a pass with no stored map uses the fast attention.
+        out = _attention(q, k, v, heads)
+        for i in hits:
+            out[i] = _apply(found[i][None].to(v.device), v[i : i + 1], heads, q.dtype)[0]
+        return out
 
 
-class SummaryAtLastStep:
-    """UNet wrapper: prints the injection counts after each model call at the last stored step."""
+class SummaryAfterSampling:
+    """Sampler wrapper: prints the injection counts once, when the stage-2 sampler is done."""
 
     def __init__(self, store):
         self.store = store
 
-    def __call__(self, apply_model, args):
-        out = apply_model(args["input"], args["timestep"], **args["c"])
-        last = min((key[0] for key in self.store.maps), default=None)
-        if last is not None and round(float(args["timestep"].flatten()[0]), 5) == last:
-            print(self.store.summary())
+    def __call__(self, executor, *args, **kwargs):
+        out = executor(*args, **kwargs)
+        print(self.store.summary())
         return out
 
 
+def hook_ready(model):
+    """The copy of the model that hook LoRAs need, when ComfyUI uses dynamic VRAM.
+
+    To make this copy, ComfyUI reads the checkpoint from the disk again, and `model` keeps the copy. Stage 1, stage 2,
+    and the hires pass then share one copy. Without this, the three samplers use three copies, which fills the RAM.
+    """
+    make_copy = getattr(model, "get_non_dynamic_delegate", None)
+    return make_copy() if make_copy else model
+
+
 def patched(model, patch):
-    m = model.clone()
+    m = hook_ready(model).clone()
     for name, number in BLOCKS:
         m.set_model_attn2_replace(patch, name, number)
     return m
@@ -179,7 +206,7 @@ class OMGAttentionInject:
     def run(self, model, store, stage1):
         print(f"[omg] stored {store.stored} attention maps from stage 1")
         m = patched(model, Patch(store, "inject"))
-        m.set_model_unet_function_wrapper(SummaryAtLastStep(store))
+        m.add_wrapper_with_key(OUTER_SAMPLE, "omg_summary", SummaryAfterSampling(store))
         return (m,)
 
 

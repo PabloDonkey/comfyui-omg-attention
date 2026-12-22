@@ -9,7 +9,7 @@ The other parts of the method use ComfyUI core nodes.
 ## How it works
 
 1. **Stage 1.** The model makes the image with the global prompt and no LoRA. This gives the pose and the layout. `OMG Attention Store` records the cross-attention maps.
-2. **Masks.** SAM3 finds each character in the stage-1 image from a text prompt, for example "knight" and "wizard".
+2. **Masks.** Each character needs a mask. You paint the masks by hand, or SAM3 makes them from a text prompt.
 3. **Stage 2.** The model makes the image again, from the same seed and the same empty latent:
    - Before T* (30 % of the steps by default), only the global prompt is active. Stage 2 is then the same as stage 1.
    - After T*, each LoRA works only inside its own mask, with hook LoRAs and masked conditioning. ComfyUI blends the masked predictions at each step. This is equation 6 of the paper.
@@ -17,6 +17,13 @@ The other parts of the method use ComfyUI core nodes.
 4. **Hires.** A 1.5× pass with the same masked LoRAs.
 
 The inject patch finds the global pass by its attention keys. A LoRA pass has other keys, so it keeps its own attention.
+
+## Requirements
+
+- ComfyUI. The node was tested with version 0.48.1.
+- An SDXL checkpoint. The node was tested only with SDXL models.
+- Two character LoRAs for that checkpoint.
+- Optional: SAM3, to make the masks from text. It needs ComfyUI v0.20.0 or newer. Download [sam3.1_multiplex_fp16.safetensors](https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors) from Hugging Face and put it in `ComfyUI/models/checkpoints/`.
 
 ## Install
 
@@ -38,20 +45,39 @@ The node needs only `torch`, which ComfyUI already has.
 
 The `stage1` input makes ComfyUI run stage 1 before stage 2.
 
-## Example workflow
+## Example workflows
 
-`example_workflows/omg_two_characters_api.json` is one graph in the ComfyUI API format: stage 1, SAM3 masks, stage 2, and hires. Load it in ComfyUI, then change these values:
-
-| Node | Value |
+| Workflow | Masks |
 |---|---|
-| `ckpt` | your SDXL checkpoint |
-| `sam3` | your SAM3 checkpoint. It was tested with `sam3.1_multiplex_fp16.safetensors` |
-| `hook A`, `hook B` | your two character LoRAs |
-| `global +` | the scene: both characters, the pose, the background. No LoRA trigger words |
-| `A +`, `B +` | the trigger word, the class, and the scene, for each character |
-| `sam3 text A`, `sam3 text B` | the class word of each character, as SAM3 must find it in the stage-1 image |
+| `omg_two_characters` | you paint them in the ComfyUI mask editor. No other model is necessary |
+| `omg_two_characters_sam3` | SAM3 makes them from one or two words for each character |
 
-To change the workflow, edit the constants in `tools/build_example.py`, then run `python3 tools/build_example.py`.
+To open a workflow, use one of these ways:
+
+- In ComfyUI, open **Templates**, then **comfyui-omg-attention**, then the workflow.
+- Or drag the file from the `example_workflows` folder onto the ComfyUI page.
+
+Each workflow has two groups. A note in each group gives the steps. The nodes to change are red.
+
+### Step 1: find a pose
+
+1. Select your checkpoint.
+2. Write the scene: both characters, the pose, the background. Do not write LoRA trigger words.
+3. Click **Run**. If you do not like the pose, change **Seed** and run again.
+
+Step 1 is fast, because step 2 is off when you open the workflow.
+
+### Step 2: add the two characters
+
+1. Make the masks:
+   - **Painted masks:** copy the image from step 1 with **Copy (Clipspace)**. Paste it into **Mask A** and **Mask B** with **Paste (Clipspace)**. Then right-click each one, select **Open in MaskEditor**, make **Thickness** larger, and paint one character.
+   - **SAM3:** write one or two words for each character in **Find A** and **Find B**, for example `knight`.
+2. Select your two LoRAs.
+3. In **Prompt A** and **Prompt B**, replace `character_a` and `character_b` with the trigger words of your LoRAs. If you keep the placeholder words, the LoRAs have almost no effect.
+4. Right-click the title of the group **Step 2**, then select **Set Group Nodes to Always**.
+5. Click **Run**.
+
+Do not change the seed, the scene prompt, or the sampler settings between step 1 and step 2. Step 1 runs again with step 2, because the attention maps are only in memory.
 
 When it runs, the ComfyUI log shows a line like this:
 
@@ -59,18 +85,18 @@ When it runs, the ComfyUI log shows a line like this:
 [omg] injected 1960 of 1960 stored maps, 3920 passes kept their own attention
 ```
 
-If fewer maps are injected than stored, the global pass of stage 2 is not the same as in stage 1. Check that both samplers use the same seed, latent, prompt, and sampler settings.
+The node prints this line once, when stage 2 is done. If fewer maps are injected than stored, the global pass of stage 2 is not the same as in stage 1. Check that the step 1 and step 2 samplers have the same latent, prompt, and settings.
 
 ## Tips
 
-- Generate a few stage-1 images first (the global prompt only) and choose the pose. Then run the full graph with that seed.
-- Write the gender of each character in the global prompt, for example `(male knight), (female wizard)`. Without it, the base model can change it.
-- Use the class word of each character as the SAM3 text. The masks must not overlap. The example subtracts mask B from mask A.
+- Write the gender of each character in the scene prompt, for example `(male knight), (female wizard)`. Without it, the base model can change it.
+- The masks can touch. Where they overlap, character B wins, because the workflow subtracts mask B from mask A.
 
 ## Limits
 
 - Stage 1 stores the maps on the CPU, about 250 MB for each step at 896×1152 for the prompt and the negative prompt. The node frees each map after it uses it.
-- A run takes about 3 minutes on an RTX 5070 Ti (stage 1, stage 2, and hires).
+- Memory: on a PC with 32 GB of RAM and an RTX 5070 Ti (16 GB), ComfyUI used about 24 GB of RAM and almost all of the GPU memory.
+- Time on that PC, with the SAM3 workflow: about 170 seconds for the first run, which loads the models from a hard disk, and 70 to 90 seconds for the next runs.
 - The paper uses T* = 35 of 50 DDIM steps. The default 0.3 follows the paper. It is not tuned for other samplers.
 - Tested only with SDXL models.
 
@@ -82,6 +108,8 @@ The tests need only `torch`:
 python -m unittest discover -s tests
 ruff check . && ruff format --check .
 ```
+
+`tools/build_example.py` writes `tools/omg_two_characters_api.json`, the SAM3 workflow in the ComfyUI API format, for scripts. To change it, edit the constants in the script, then run `python3 tools/build_example.py`.
 
 ## License
 

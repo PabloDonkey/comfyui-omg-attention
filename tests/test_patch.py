@@ -4,12 +4,13 @@ import contextlib
 import io
 import pathlib
 import sys
+import types
 import unittest
 
 import torch
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-from omg_attention import Patch, Store, SummaryAtLastStep  # noqa: E402
+from omg_attention import Patch, Store, SummaryAfterSampling, hook_ready  # noqa: E402
 
 HEADS, DIM, QUERIES, TOKENS = 2, 8, 6, 5
 
@@ -93,27 +94,47 @@ class PatchTest(unittest.TestCase):
         torch.testing.assert_close(out, reference(q1, k, v).flip(0), atol=2e-3, rtol=2e-3)
         self.assertEqual(self.store.injected, 2)
 
-    def test_summary_printed_at_last_stored_step(self):
+    def test_batch_with_one_match_injects_only_that_row(self):
         q1, k, v = tensors(0)
-        self.save(q1, k, v, extra(sigma=1.5))
-        self.save(q1, k, v, extra(sigma=1.0))
-        wrapper = SummaryAtLastStep(self.store)
-        calls = []
+        self.save(q1, k, v, extra())
+        q2, _, _ = tensors(1)
+        q3, k3, v3 = tensors(2)  # a LoRA pass in the same batch
+        out = self.inject(torch.cat([q3, q2]), torch.cat([k3, k]), torch.cat([v3, v]), extra())
+        expected = torch.cat([reference(q3, k3, v3), reference(q1, k, v)])
+        torch.testing.assert_close(out, expected, atol=2e-3, rtol=2e-3)
+        self.assertEqual((self.store.injected, self.store.missed), (1, 1))
 
-        def apply_model(x, t, **c):
-            calls.append(float(t[0]))
-            return x
+    def test_summary_printed_once_after_sampling(self):
+        q1, k, v = tensors(0)
+        self.save(q1, k, v, extra())
+        q2, _, _ = tensors(1)
+        wrapper = SummaryAfterSampling(self.store)
+
+        def sample(*args):
+            # Several model calls at the last step: the global pass and the LoRA passes.
+            self.inject(q2, k, v, extra())
+            self.inject(*tensors(2), extra())
+            return "latent"
 
         printed = io.StringIO()
         with contextlib.redirect_stdout(printed):
-            for sigma in (1.5, 1.0):
-                wrapper(apply_model, {"input": torch.zeros(1), "timestep": torch.tensor([sigma]), "c": {}})
-        self.assertEqual(calls, [1.5, 1.0])
-        self.assertEqual(printed.getvalue().count("[omg] injected"), 1)
+            self.assertEqual(wrapper(sample, "noise"), "latent")
+        expected = "[omg] injected 1 of 1 stored maps, 1 passes kept their own attention"
+        self.assertEqual(printed.getvalue().strip(), expected)
 
     def test_unknown_mode(self):
         with self.assertRaises(ValueError):
             Patch(self.store, "other")
+
+
+class HookReadyTest(unittest.TestCase):
+    def test_dynamic_model_gives_its_shared_copy(self):
+        copy = object()
+        self.assertIs(hook_ready(types.SimpleNamespace(get_non_dynamic_delegate=lambda: copy)), copy)
+
+    def test_other_model_is_used_as_it_is(self):
+        model = object()
+        self.assertIs(hook_ready(model), model)
 
 
 if __name__ == "__main__":
