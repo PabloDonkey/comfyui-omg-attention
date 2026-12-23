@@ -139,8 +139,8 @@ class Injector(Steps):
     def start(self, guider):
         if any("hooks" in cond for cond in prompts(guider)):
             raise ValueError(
-                "This workflow uses ComfyUI hook LoRAs. OMG Attention Inject now needs the nodes OMG Load Character "
-                "LoRA and OMG Set Character LoRA. Open the new example workflow."
+                "This workflow uses ComfyUI hook LoRAs. OMG Attention Inject now needs the node OMG Set Character "
+                "LoRA. Open the new example workflow."
             )
         self.injected = set()
         self.global_prompts = set()

@@ -16,7 +16,15 @@ spec = importlib.util.spec_from_file_location("omg", ROOT / "__init__.py", submo
 sys.modules["omg"] = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(sys.modules["omg"])
 
-from omg.character_lora import COND_KEY, CharacterLora, CharacterLoras, LoraLayer, replaced_forwards, tag  # noqa: E402
+from omg.character_lora import (  # noqa: E402
+    COND_KEY,
+    WRAPPER,
+    Character,
+    CharacterLoras,
+    LoraLayer,
+    replaced_forwards,
+    tag,
+)
 from omg.nodes import OMGAttentionInject, OMGAttentionStore, OMGCharacterModel, OMGSetCharacterLora  # noqa: E402
 from omg.omg_attention import BLOCKS, Injector, Stage1Recorder, Store  # noqa: E402
 
@@ -210,18 +218,79 @@ class AddOne:
 
 class CharacterLoraTest(unittest.TestCase):
     def test_each_lora_changes_only_its_rows(self):
-        a, b = CharacterLora("a", {}, 1.0), CharacterLora("b", {}, 1.0)
+        a, b = Character(FakeModel()), Character(FakeModel())
         loras = CharacterLoras()
-        loras.lora_of = {"a+": a, "a-": a, "b+": b}
+        loras.character_of = {"a+": a, "a-": a, "b+": b}
         module = torch.nn.Linear(4, 4, bias=False)
         layer = LoraLayer(module, loras.rows)
-        layer.adapters = {a: AddOne(1.0), b: AddOne(10.0)}
+        layer.adapters = {a: [AddOne(1.0), AddOne(2.0)], b: [AddOne(10.0)]}  # two LoRA loaders in a chain for a
         x = torch.zeros(4, 3, 4)
         options = {"uuids": ["a+", "global", "b+", "a-"]}
         with torch.no_grad(), replaced_forwards([layer]):
             out = loras.model_call(Executor(lambda x, *_: module(x)), x, None, None, None, None, options)
-        self.assertEqual(out[:, 0, 0].tolist(), [1.0, 0.0, 10.0, 1.0])
+        self.assertEqual(out[:, 0, 0].tolist(), [3.0, 0.0, 10.0, 3.0])
         self.assertEqual(loras.rows, {})
+
+    def split(self, loras, uuids):
+        """Run one model call with one row for each prompt. Returns the output and the prompts of each call."""
+        calls = []
+
+        def apply_model(x, sigma, c_crossattn, control, transformer_options):
+            n = x.shape[0]
+            self.assertEqual([len(sigma), len(c_crossattn), len(control["input"][0])], [n] * 3)
+            self.assertEqual(len(transformer_options["cond_or_uncond"]), n)
+            calls.append(transformer_options["uuids"])
+            return x.clone()
+
+        rows = torch.arange(float(len(uuids))).view(-1, 1)
+        kinds = [0] * len(uuids)
+        c = {"c_crossattn": rows, "control": {"input": [rows]}}
+        c["transformer_options"] = {"uuids": uuids, "cond_or_uncond": kinds}
+        args = {"input": rows, "timestep": rows[:, 0], "c": c, "cond_or_uncond": kinds}
+        return loras.split_call(apply_model, args)[:, 0].tolist(), calls
+
+    def test_a_loader_function_runs_only_around_its_own_character(self):
+        def add_100(apply_model, args):
+            return apply_model(args["input"], args["timestep"], **args["c"]) + 100
+
+        a, b = Character(FakeModel()), Character(FakeModel())
+        loras = CharacterLoras()
+        loras.character_of, loras.functions = {"a+": a, "a-": a, "b+": b}, {a: add_100}
+        out, calls = self.split(loras, ["a+", "global", "b+", "a-"])
+        self.assertEqual(out, [100, 1, 2, 103])
+        self.assertEqual(calls, [["a+", "a-"], ["global", "b+"]])
+
+    def test_one_call_when_no_loader_has_a_function(self):
+        out, calls = self.split(CharacterLoras(), ["global", "a+"])
+        self.assertEqual((out, calls), ([0, 1], [["global", "a+"]]))
+
+    def test_patches_of_the_base_model_are_not_patches_of_the_character(self):
+        base = FakeModel()
+        style, own = (1.0, "style"), (1.0, "own")
+        base.patches = {"layer.weight": [style]}
+        model = base.clone()
+        model.patches["layer.weight"].append(own)
+        self.assertEqual(Character(model).patches(base), [("layer.weight", own)])
+
+    def test_a_character_model_that_cannot_work_gives_a_clear_error(self):
+        base = FakeModel()
+        Character(base.clone()).check(base)
+        other = base.clone()
+        other.model = object()
+        changed = base.clone()
+        changed.object_patches["model_sampling"] = object()
+        patched = base.clone()
+        patched.model_options["transformer_options"]["patches"] = {}
+        for model, message in ((other, "same checkpoint"), (changed, "object_patches"), (patched, "model_options")):
+            with self.subTest(message), self.assertRaisesRegex(ValueError, message):
+                Character(model).check(base)
+
+    def test_a_character_with_no_lora_gives_a_clear_error(self):
+        base = FakeModel()
+        executor = Executor(lambda: None, [cond("a", CHARACTER, **{COND_KEY: Character(base.clone())})])
+        executor.class_obj.model_patcher = base
+        with self.assertRaisesRegex(ValueError, "has no LoRA"):
+            CharacterLoras().sample(executor)
 
     def test_forwards_come_back_after_an_error(self):
         module, other = torch.nn.Linear(4, 4), torch.nn.Linear(4, 4)
@@ -237,25 +306,35 @@ class CharacterLoraTest(unittest.TestCase):
         self.assertEqual(tag(prompt, lora)[0][1], {"pooled_output": 1, COND_KEY: lora})
         self.assertEqual(prompt[0][1], {"pooled_output": 1})
 
-    def test_dora_gives_a_clear_error(self):
-        with self.assertRaisesRegex(ValueError, "DoRA"):
-            CharacterLora("a", {"layer.dora_scale": None}, 1.0)
-
 
 class FakeModel:
     """The parts of a ComfyUI model patcher that the nodes use."""
 
     def __init__(self):
-        self.wrappers, self.blocks = [], []
+        self.model = "weights"
+        self.added, self.blocks = [], []
+        self.patches, self.object_patches, self.injections = {}, {}, {}
+        self.hook_patches, self.weight_wrapper_patches, self.wrappers = {}, {}, {}
+        self.model_options = {"transformer_options": {}}
 
     def clone(self):
-        return FakeModel()
+        new = FakeModel()
+        new.model = self.model
+        new.patches = {key: list(patches) for key, patches in self.patches.items()}
+        new.model_options = {
+            **self.model_options,
+            "transformer_options": dict(self.model_options["transformer_options"]),
+        }
+        return new
+
+    def set_model_unet_function_wrapper(self, function):
+        self.model_options[WRAPPER] = function
 
     def get_model_object(self, name):
         return types.SimpleNamespace(percent_to_sigma=lambda percent: 10 * (1 - percent))
 
     def add_wrapper_with_key(self, kind, key, wrapper):
-        self.wrappers.append((kind, key))
+        self.added.append((kind, key))
 
     def set_model_attn2_replace(self, patch, name, number):
         self.blocks.append((name, number))
@@ -265,26 +344,26 @@ class NodesTest(unittest.TestCase):
     def test_store_node(self):
         model, store = OMGAttentionStore().run(FakeModel(), 0.3)
         self.assertAlmostEqual(store.sigma_start, 7.0)
-        self.assertEqual({key for _, key in model.wrappers}, {"omg_record"})
+        self.assertEqual({key for _, key in model.added}, {"omg_record"})
 
     def test_inject_node_adds_the_loras_before_the_injection(self):
         source = FakeModel()
         (model,) = OMGAttentionInject().run(source, Store(1.0), None)
-        keys = [key for kind, key in model.wrappers if kind == "diffusion_model"]
+        keys = [key for kind, key in model.added if kind == "diffusion_model"]
         self.assertEqual(keys, ["omg_loras", "omg_inject"])
         self.assertEqual(model.blocks, BLOCKS)
-        self.assertEqual(source.wrappers, [])
+        self.assertEqual(source.added, [])
 
     def test_character_model_node(self):
         (model,) = OMGCharacterModel().run(FakeModel())
-        self.assertEqual({key for _, key in model.wrappers}, {"omg_loras"})
+        self.assertEqual({key for _, key in model.added}, {"omg_loras"})
         self.assertEqual(model.blocks, [])
 
     def test_set_lora_node(self):
-        lora = object()
-        positive, negative = OMGSetCharacterLora().run([[GLOBAL, {}]], [[NEGATIVE, {}]], lora)
-        self.assertIs(positive[0][1][COND_KEY], lora)
-        self.assertIs(negative[0][1][COND_KEY], lora)
+        model = FakeModel()
+        positive, negative = OMGSetCharacterLora().run(model, [[GLOBAL, {}]], [[NEGATIVE, {}]])
+        self.assertIs(positive[0][1][COND_KEY].model, model)
+        self.assertIs(negative[0][1][COND_KEY], positive[0][1][COND_KEY])
 
 
 if __name__ == "__main__":

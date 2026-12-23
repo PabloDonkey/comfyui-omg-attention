@@ -352,8 +352,12 @@
     }
   },
   "lora A": {
-    "class_type": "OMGLoadCharacterLora",
+    "class_type": "LoraLoader",
     "inputs": {
+      "model": [
+        "ckpt",
+        0
+      ],
       "clip": [
         "ckpt",
         1
@@ -371,7 +375,7 @@
     "inputs": {
       "clip": [
         "lora A",
-        0
+        1
       ],
       "text": "character_a, knight, duo, standing side by side, arm around shoulders, smile, full body, simple background"
     },
@@ -384,7 +388,7 @@
     "inputs": {
       "clip": [
         "lora A",
-        0
+        1
       ],
       "text": "lowres, bad anatomy, bad hands, extra digits, fewer digits, worst quality, jpeg artifacts, watermark"
     },
@@ -395,6 +399,10 @@
   "character A": {
     "class_type": "OMGSetCharacterLora",
     "inputs": {
+      "model": [
+        "lora A",
+        0
+      ],
       "positive": [
         "A +",
         0
@@ -402,10 +410,6 @@
       "negative": [
         "A -",
         0
-      ],
-      "lora": [
-        "lora A",
-        1
       ]
     },
     "_meta": {
@@ -413,8 +417,12 @@
     }
   },
   "lora B": {
-    "class_type": "OMGLoadCharacterLora",
+    "class_type": "LoraLoader",
     "inputs": {
+      "model": [
+        "ckpt",
+        0
+      ],
       "clip": [
         "ckpt",
         1
@@ -432,7 +440,7 @@
     "inputs": {
       "clip": [
         "lora B",
-        0
+        1
       ],
       "text": "character_b, wizard, duo, standing side by side, arm around shoulders, smile, full body, simple background"
     },
@@ -445,7 +453,7 @@
     "inputs": {
       "clip": [
         "lora B",
-        0
+        1
       ],
       "text": "lowres, bad anatomy, bad hands, extra digits, fewer digits, worst quality, jpeg artifacts, watermark"
     },
@@ -456,6 +464,10 @@
   "character B": {
     "class_type": "OMGSetCharacterLora",
     "inputs": {
+      "model": [
+        "lora B",
+        0
+      ],
       "positive": [
         "B +",
         0
@@ -463,10 +475,6 @@
       "negative": [
         "B -",
         0
-      ],
-      "lora": [
-        "lora B",
-        1
       ]
     },
     "_meta": {

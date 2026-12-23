@@ -82,15 +82,24 @@ node("omg inject", "OMGAttentionInject", model=[ck, 0], store=["omg store", 1], 
 node("after T*", "ConditioningTimestepsRange", start_percent=T_STAR, end_percent=1.0)
 chars = []
 for tag, lora, prompt in (("A", LORA_A, PROMPT_A), ("B", LORA_B, PROMPT_B)):
-    node(f"lora {tag}", "OMGLoadCharacterLora", clip=[ck, 1], lora_name=lora, strength_model=1.0, strength_clip=1.0)
-    clip = [f"lora {tag}", 0]
+    lora_node = f"lora {tag}"
+    node(
+        lora_node,
+        "LoraLoader",
+        model=[ck, 0],
+        clip=[ck, 1],
+        lora_name=lora,
+        strength_model=1.0,
+        strength_clip=1.0,
+    )
+    clip = [lora_node, 1]
     key = f"character {tag}"
     node(
         key,
         "OMGSetCharacterLora",
+        model=[lora_node, 0],
         positive=text(f"{tag} +", clip, prompt),
         negative=text(f"{tag} -", clip, NEGATIVE),
-        lora=[f"lora {tag}", 1],
     )
     chars.append(([key, 0], [key, 1], masks[tag]))
 

@@ -1,6 +1,6 @@
 """The ComfyUI nodes."""
 
-from .character_lora import CharacterLora, CharacterLoras, tag
+from .character_lora import Character, CharacterLoras, tag
 from .omg_attention import Injector, Stage1Recorder, Store
 
 CATEGORY = "omg"
@@ -81,70 +81,34 @@ class OMGCharacterModel:
         return (model,)
 
 
-class OMGLoadCharacterLora:
-    @classmethod
-    def INPUT_TYPES(cls):
-        import folder_paths
-
-        strength = {"default": 1.0, "min": -20.0, "max": 20.0, "step": 0.01}
-        return {
-            "required": {
-                "clip": ("CLIP",),
-                "lora_name": (folder_paths.get_filename_list("loras"),),
-                "strength_model": ("FLOAT", strength),
-                "strength_clip": ("FLOAT", strength),
-            }
-        }
-
-    RETURN_TYPES = ("CLIP", "OMG_LORA")
-    FUNCTION = "run"
-    CATEGORY = CATEGORY
-    DESCRIPTION = "Loads the LoRA of one character. Write the prompts of this character with the CLIP output."
-
-    def run(self, clip, lora_name, strength_model, strength_clip):
-        import comfy.lora
-        import comfy.lora_convert
-        import comfy.utils
-        import folder_paths
-
-        weights = comfy.utils.load_torch_file(folder_paths.get_full_path_or_raise("loras", lora_name), safe_load=True)
-        key_map = comfy.lora.model_lora_keys_clip(clip.cond_stage_model, {})
-        patches = comfy.lora.load_lora(comfy.lora_convert.convert_lora(weights), key_map, log_missing=False)
-        if patches:  # many LoRAs do not change the text encoder
-            clip = clip.clone()
-            clip.add_patches(patches, strength_clip)
-        return (clip, CharacterLora(lora_name, weights, strength_model))
-
-
 class OMGSetCharacterLora:
     @classmethod
     def INPUT_TYPES(cls):
-        return {"required": {"positive": ("CONDITIONING",), "negative": ("CONDITIONING",), "lora": ("OMG_LORA",)}}
+        return {"required": {"model": ("MODEL",), "positive": ("CONDITIONING",), "negative": ("CONDITIONING",)}}
 
     RETURN_TYPES = ("CONDITIONING", "CONDITIONING")
     RETURN_NAMES = ("positive", "negative")
     FUNCTION = "run"
     CATEGORY = CATEGORY
     DESCRIPTION = (
-        "Gives the LoRA to the prompts of one character. "
+        "Gives the LoRA to the prompts of one character. Connect the MODEL output of any LoRA loader. "
         "The sampler must use the model of OMG Attention Inject or OMG Character Model."
     )
 
-    def run(self, positive, negative, lora):
-        return (tag(positive, lora), tag(negative, lora))
+    def run(self, model, positive, negative):
+        character = Character(model)
+        return (tag(positive, character), tag(negative, character))
 
 
 NODE_CLASS_MAPPINGS = {
     "OMGAttentionStore": OMGAttentionStore,
     "OMGAttentionInject": OMGAttentionInject,
     "OMGCharacterModel": OMGCharacterModel,
-    "OMGLoadCharacterLora": OMGLoadCharacterLora,
     "OMGSetCharacterLora": OMGSetCharacterLora,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
     "OMGAttentionStore": "OMG Attention Store",
     "OMGAttentionInject": "OMG Attention Inject",
     "OMGCharacterModel": "OMG Character Model",
-    "OMGLoadCharacterLora": "OMG Load Character LoRA",
     "OMGSetCharacterLora": "OMG Set Character LoRA",
 }

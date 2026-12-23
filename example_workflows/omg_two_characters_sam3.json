@@ -2,7 +2,7 @@
  "id": "892d639f-cef8-5952-83aa-46b8523f5a1b",
  "revision": 0,
  "last_node_id": 48,
- "last_link_id": 111,
+ "last_link_id": 113,
  "nodes": [
   {
    "id": 1,
@@ -40,7 +40,9 @@
      "links": [
       3,
       29,
-      110
+      110,
+      112,
+      113
      ]
     },
     {
@@ -1542,7 +1544,7 @@
   },
   {
    "id": 25,
-   "type": "OMGLoadCharacterLora",
+   "type": "LoraLoader",
    "pos": [
     1200,
     780
@@ -1555,9 +1557,15 @@
    "order": 8,
    "mode": 2,
    "properties": {
-    "Node name for S&R": "OMGLoadCharacterLora"
+    "Node name for S&R": "LoraLoader"
    },
    "inputs": [
+    {
+     "localized_name": "model",
+     "name": "model",
+     "type": "MODEL",
+     "link": 112
+    },
     {
      "localized_name": "clip",
      "name": "clip",
@@ -1594,20 +1602,20 @@
    ],
    "outputs": [
     {
+     "localized_name": "MODEL",
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      95
+     ]
+    },
+    {
      "localized_name": "CLIP",
      "name": "CLIP",
      "type": "CLIP",
      "links": [
       91,
       92
-     ]
-    },
-    {
-     "localized_name": "OMG_LORA",
-     "name": "OMG_LORA",
-     "type": "OMG_LORA",
-     "links": [
-      95
      ]
     }
    ],
@@ -1644,6 +1652,12 @@
    },
    "inputs": [
     {
+     "localized_name": "model",
+     "name": "model",
+     "type": "MODEL",
+     "link": 95
+    },
+    {
      "localized_name": "positive",
      "name": "positive",
      "type": "CONDITIONING",
@@ -1654,12 +1668,6 @@
      "name": "negative",
      "type": "CONDITIONING",
      "link": 94
-    },
-    {
-     "localized_name": "lora",
-     "name": "lora",
-     "type": "OMG_LORA",
-     "link": 95
     }
    ],
    "outputs": [
@@ -1792,7 +1800,7 @@
   },
   {
    "id": 29,
-   "type": "OMGLoadCharacterLora",
+   "type": "LoraLoader",
    "pos": [
     1200,
     1156
@@ -1805,9 +1813,15 @@
    "order": 9,
    "mode": 2,
    "properties": {
-    "Node name for S&R": "OMGLoadCharacterLora"
+    "Node name for S&R": "LoraLoader"
    },
    "inputs": [
+    {
+     "localized_name": "model",
+     "name": "model",
+     "type": "MODEL",
+     "link": 113
+    },
     {
      "localized_name": "clip",
      "name": "clip",
@@ -1844,20 +1858,20 @@
    ],
    "outputs": [
     {
+     "localized_name": "MODEL",
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      105
+     ]
+    },
+    {
      "localized_name": "CLIP",
      "name": "CLIP",
      "type": "CLIP",
      "links": [
       101,
       102
-     ]
-    },
-    {
-     "localized_name": "OMG_LORA",
-     "name": "OMG_LORA",
-     "type": "OMG_LORA",
-     "links": [
-      105
      ]
     }
    ],
@@ -1894,6 +1908,12 @@
    },
    "inputs": [
     {
+     "localized_name": "model",
+     "name": "model",
+     "type": "MODEL",
+     "link": 105
+    },
+    {
      "localized_name": "positive",
      "name": "positive",
      "type": "CONDITIONING",
@@ -1904,12 +1924,6 @@
      "name": "negative",
      "type": "CONDITIONING",
      "link": 104
-    },
-    {
-     "localized_name": "lora",
-     "name": "lora",
-     "type": "OMG_LORA",
-     "link": 105
     }
    ],
    "outputs": [
@@ -3187,7 +3201,7 @@
    "title": "How to do step 1",
    "properties": {},
    "widgets_values": [
-    "# Step 1: find a pose\n\nThis step makes an image with **no LoRA**. It gives the pose and the layout.\n\n**You need**\n\n- An SDXL checkpoint in `ComfyUI/models/checkpoints/`. Use the one that your LoRAs were made for. If you have none, try [Illustrious XL](https://huggingface.co/OnomaAIResearch/Illustrious-xl-early-release-v0).\n- Two character LoRAs in `ComfyUI/models/loras/`.\n\n**Do this**\n\n1. Select your checkpoint in the red node **Checkpoint**.\n2. Write the scene in **Scene prompt**: both characters, the pose, the background. Do not write LoRA trigger words here.\n3. Click **Run**.\n4. If you do not like the pose, change the number in **Seed** and click **Run** again.\n5. When you like the pose, stop here. **Do not change the seed, the prompt, or the sampler settings after this.** Go to step 2.\n"
+    "# Step 1: find a pose\n\nThis step makes an image with **no LoRA**. It gives the pose and the layout.\n\n**You need**\n\n- An SDXL checkpoint in `ComfyUI/models/checkpoints/`. Use the one that your LoRAs were made for. If you have none, try [Illustrious XL](https://huggingface.co/OnomaAIResearch/Illustrious-xl-early-release-v0).\n- Two character LoRAs in `ComfyUI/models/loras/`.\n\n**Do this**\n\n1. Select your checkpoint in the red node **Checkpoint**.\n2. Write the scene in **Scene prompt**: both characters, the pose, the background. Do not write LoRA trigger words here. Write a color only when the LoRA does not set it, for example for clothes. Do not write the fur, hair, or skin colors of your characters.\n3. Click **Run**.\n4. If you do not like the pose, change the number in **Seed** and click **Run** again.\n5. When you like the pose, stop here. **Do not change the seed, the prompt, or the sampler settings after this.** Go to step 2.\n"
    ],
    "color": "#432",
    "bgcolor": "#653"
@@ -3211,7 +3225,7 @@
    "title": "How to do step 2",
    "properties": {},
    "widgets_values": [
-    "# Step 2: add the two characters\n\nThis step is **off** when you open the workflow. Do step 1 first.\n\n**You need**\n\n- The SAM3 model: [download sam3.1_multiplex_fp16.safetensors](https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors) and put it in `ComfyUI/models/checkpoints/`. SAM3 finds each character and makes the masks.\n\n**Set the characters**\n\n1. In **Find A** and **Find B**, write one or two words that describe each character in the image from step 1, for example `knight`.\n2. Select your LoRAs in **LoRA A** and **LoRA B**.\n3. In **Prompt A** and **Prompt B**, replace `character_a` and `character_b` with the trigger words of your LoRAs. Then write the class and the scene.\n\n**Run**\n\n4. Turn on step 2: right-click the title of the group **Step 2**, then select **Set Group Nodes to Always**.\n5. Click **Run**.\n6. Look at the two mask previews. Each mask must cover one character. If a mask is wrong, change the words in **Find A** or **Find B**.\n\n**If the result is wrong**\n\n- The characters have no effect from their LoRA: check the trigger words.\n- The pose changed: step 1 and step 2 must have the same steps, cfg, sampler, and scheduler.\n\nTo look for a new pose, turn step 2 off again: **Set Group Nodes to Never**."
+    "# Step 2: add the two characters\n\nThis step is **off** when you open the workflow. Do step 1 first.\n\n**You need**\n\n- The SAM3 model: [download sam3.1_multiplex_fp16.safetensors](https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors) and put it in `ComfyUI/models/checkpoints/`. SAM3 finds each character and makes the masks.\n\n**Set the characters**\n\n1. In **Find A** and **Find B**, write one or two words that describe each character in the image from step 1, for example `knight`.\n2. Select your LoRAs in **LoRA A** and **LoRA B**.\n3. In **Prompt A** and **Prompt B**, replace `character_a` and `character_b` with the trigger words of your LoRAs. Then write the class and the scene.\n\n**Run**\n\n4. Turn on step 2: right-click the title of the group **Step 2**, then select **Set Group Nodes to Always**.\n5. Click **Run**.\n6. Look at the two mask previews. Each mask must cover one character. If a mask is wrong, change the words in **Find A** or **Find B**.\n\n**If the result is wrong**\n\n- The traits of a character are weak: remove its colors from the scene prompt.\n- The characters have no effect from their LoRA: check the trigger words.\n- The pose changed: step 1 and step 2 must have the same steps, cfg, sampler, and scheduler.\n\nTo look for a new pose, turn step 2 off again: **Set Group Nodes to Never**."
    ],
    "color": "#432",
    "bgcolor": "#653"
@@ -3804,13 +3818,13 @@
    1,
    1,
    25,
-   0,
+   1,
    "CLIP"
   ],
   [
    91,
    25,
-   0,
+   1,
    27,
    1,
    "CLIP"
@@ -3818,7 +3832,7 @@
   [
    92,
    25,
-   0,
+   1,
    28,
    1,
    "CLIP"
@@ -3828,7 +3842,7 @@
    27,
    0,
    26,
-   0,
+   1,
    "CONDITIONING"
   ],
   [
@@ -3836,16 +3850,16 @@
    28,
    0,
    26,
-   1,
+   2,
    "CONDITIONING"
   ],
   [
    95,
    25,
-   1,
+   0,
    26,
-   2,
-   "OMG_LORA"
+   0,
+   "MODEL"
   ],
   [
    96,
@@ -3884,13 +3898,13 @@
    1,
    1,
    29,
-   0,
+   1,
    "CLIP"
   ],
   [
    101,
    29,
-   0,
+   1,
    31,
    1,
    "CLIP"
@@ -3898,7 +3912,7 @@
   [
    102,
    29,
-   0,
+   1,
    32,
    1,
    "CLIP"
@@ -3908,7 +3922,7 @@
    31,
    0,
    30,
-   0,
+   1,
    "CONDITIONING"
   ],
   [
@@ -3916,16 +3930,16 @@
    32,
    0,
    30,
-   1,
+   2,
    "CONDITIONING"
   ],
   [
    105,
    29,
-   1,
+   0,
    30,
-   2,
-   "OMG_LORA"
+   0,
+   "MODEL"
   ],
   [
    106,
@@ -3972,6 +3986,22 @@
    48,
    0,
    42,
+   0,
+   "MODEL"
+  ],
+  [
+   112,
+   1,
+   0,
+   25,
+   0,
+   "MODEL"
+  ],
+  [
+   113,
+   1,
+   0,
+   29,
    0,
    "MODEL"
   ]
