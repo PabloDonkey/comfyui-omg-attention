@@ -38,6 +38,7 @@ Two things keep the memory use low:
 - An SDXL checkpoint. The node was tested only with SDXL models.
 - Two character LoRAs for that checkpoint.
 - Optional: SAM3, to make the masks from text. It needs ComfyUI v0.20.0 or newer. Download [sam3.1_multiplex_fp16.safetensors](https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors) from Hugging Face and put it in `ComfyUI/models/checkpoints/`.
+- Optional: a ControlNet model, to set the pose. The OpenPose example was tested with [diffusion_pytorch_model_promax.safetensors](https://huggingface.co/xinsir/controlnet-union-sdxl-1.0/resolve/main/diffusion_pytorch_model_promax.safetensors) from Hugging Face. Put it in `ComfyUI/models/controlnet/`.
 
 ## Install
 
@@ -68,6 +69,7 @@ The `stage1` input makes ComfyUI run stage 1 before stage 2.
 |---|---|
 | `omg_two_characters` | you paint them in the ComfyUI mask editor. No other model is necessary |
 | `omg_two_characters_sam3` | SAM3 makes them from one or two words for each character |
+| `omg_two_characters_sam3_openpose` | the same as `omg_two_characters_sam3`. An OpenPose image also sets the pose of both characters |
 
 To open a workflow, use one of these ways:
 
@@ -81,6 +83,8 @@ Each workflow has two groups. A note in each group gives the steps. The nodes to
 1. Select your checkpoint.
 2. Write the scene: both characters, the pose, the background. Do not write LoRA trigger words.
 3. Click **Run**. If you do not like the pose, change **Seed** and run again.
+
+In the OpenPose workflow, also select the ControlNet model and load an image with two skeletons in **Pose image**. You can use [the example](images/openpose_two_characters.png). To make one from a photo, use a pose preprocessor, for example **DWPose Estimator** from [comfyui_controlnet_aux](https://github.com/Fannovel16/comfyui_controlnet_aux).
 
 Step 1 is fast, because step 2 is off when you open the workflow.
 
@@ -106,6 +110,7 @@ The node prints this line once, when stage 2 is done. If the first number is sma
 
 ## Tips
 
+- The OpenPose workflow has the ControlNet connected. To add ControlNet to another workflow, put one **Apply ControlNet** node after the scene prompt and its negative prompt. Connect its two outputs to **Step 1 sampler**, **stage 2 global**, and **stage 2 background**. The character prompts do not need it. If the two steps do not have the same ControlNet, the node gives an error.
 - Write the gender of each character in the scene prompt, for example `(male knight), (female wizard)`. Without it, the base model can change it.
 - The masks can touch. Where they overlap, character B wins, because the workflow subtracts mask B from mask A.
 
@@ -114,7 +119,8 @@ The node prints this line once, when stage 2 is done. If the first number is sma
 - Memory: on a PC with 32 GB of RAM and an RTX 5070 Ti (16 GB), ComfyUI used about 11 GB of RAM with the SAM3 workflow, and up to 15 GB of GPU memory.
 - Time on that PC, with the SAM3 workflow: about 100 seconds for the first run, which loads the models from a hard disk, and about 40 seconds for the next runs.
 - LoRAs: tested only with standard LoRAs. DoRAs (LoRAs with an extra magnitude weight) give an error.
-- ControlNet: do not use it in stage 1 or stage 2. In stage 2, `OMG Attention Inject` gives an error. In stage 1 only, there is no error, but the layout copy can be wrong.
+- ControlNet: tested with one OpenPose ControlNet. The layout copy is not exact with ControlNet, because the node uses the stage 2 ControlNet data for the stage 1 rows. In the tests, the characters kept their pose.
+- ControlNet memory: on the same PC, one SDXL ControlNet increased the RAM use from about 11 GB to about 16 GB.
 - Workflows from before this version use ComfyUI hook LoRAs. They give an error now. Open the new example workflow.
 - The paper uses T* = 35 of 50 DDIM steps. The default 0.3 follows the paper. It is not tuned for other samplers.
 - Tested only with SDXL models.
