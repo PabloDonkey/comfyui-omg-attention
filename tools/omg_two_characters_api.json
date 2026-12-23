@@ -351,40 +351,26 @@
       "title": "after T*"
     }
   },
-  "hook A": {
-    "class_type": "CreateHookLora",
-    "inputs": {
-      "lora_name": "character_a.safetensors",
-      "strength_model": 1.0,
-      "strength_clip": 1.0
-    },
-    "_meta": {
-      "title": "hook A"
-    }
-  },
-  "clip A": {
-    "class_type": "SetClipHooks",
+  "lora A": {
+    "class_type": "OMGLoadCharacterLora",
     "inputs": {
       "clip": [
         "ckpt",
         1
       ],
-      "apply_to_conds": true,
-      "schedule_clip": false,
-      "hooks": [
-        "hook A",
-        0
-      ]
+      "lora_name": "character_a.safetensors",
+      "strength_model": 1.0,
+      "strength_clip": 1.0
     },
     "_meta": {
-      "title": "clip A"
+      "title": "lora A"
     }
   },
   "A +": {
     "class_type": "CLIPTextEncode",
     "inputs": {
       "clip": [
-        "clip A",
+        "lora A",
         0
       ],
       "text": "character_a, knight, duo, standing side by side, arm around shoulders, smile, full body, simple background"
@@ -397,7 +383,7 @@
     "class_type": "CLIPTextEncode",
     "inputs": {
       "clip": [
-        "clip A",
+        "lora A",
         0
       ],
       "text": "lowres, bad anatomy, bad hands, extra digits, fewer digits, worst quality, jpeg artifacts, watermark"
@@ -406,40 +392,46 @@
       "title": "A -"
     }
   },
-  "hook B": {
-    "class_type": "CreateHookLora",
+  "character A": {
+    "class_type": "OMGSetCharacterLora",
     "inputs": {
-      "lora_name": "character_b.safetensors",
-      "strength_model": 1.0,
-      "strength_clip": 1.0
+      "positive": [
+        "A +",
+        0
+      ],
+      "negative": [
+        "A -",
+        0
+      ],
+      "lora": [
+        "lora A",
+        1
+      ]
     },
     "_meta": {
-      "title": "hook B"
+      "title": "character A"
     }
   },
-  "clip B": {
-    "class_type": "SetClipHooks",
+  "lora B": {
+    "class_type": "OMGLoadCharacterLora",
     "inputs": {
       "clip": [
         "ckpt",
         1
       ],
-      "apply_to_conds": true,
-      "schedule_clip": false,
-      "hooks": [
-        "hook B",
-        0
-      ]
+      "lora_name": "character_b.safetensors",
+      "strength_model": 1.0,
+      "strength_clip": 1.0
     },
     "_meta": {
-      "title": "clip B"
+      "title": "lora B"
     }
   },
   "B +": {
     "class_type": "CLIPTextEncode",
     "inputs": {
       "clip": [
-        "clip B",
+        "lora B",
         0
       ],
       "text": "character_b, wizard, duo, standing side by side, arm around shoulders, smile, full body, simple background"
@@ -452,13 +444,33 @@
     "class_type": "CLIPTextEncode",
     "inputs": {
       "clip": [
-        "clip B",
+        "lora B",
         0
       ],
       "text": "lowres, bad anatomy, bad hands, extra digits, fewer digits, worst quality, jpeg artifacts, watermark"
     },
     "_meta": {
       "title": "B -"
+    }
+  },
+  "character B": {
+    "class_type": "OMGSetCharacterLora",
+    "inputs": {
+      "positive": [
+        "B +",
+        0
+      ],
+      "negative": [
+        "B -",
+        0
+      ],
+      "lora": [
+        "lora B",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "character B"
     }
   },
   "stage 2 global": {
@@ -495,19 +507,15 @@
         1
       ],
       "positive_NEW": [
-        "A +",
+        "character A",
         0
       ],
       "negative_NEW": [
-        "A -",
-        0
+        "character A",
+        1
       ],
       "mask": [
         "mask A minus B",
-        0
-      ],
-      "hooks": [
-        "hook A",
         0
       ],
       "strength": 1.0,
@@ -533,19 +541,15 @@
         1
       ],
       "positive_NEW": [
-        "B +",
+        "character B",
         0
       ],
       "negative_NEW": [
-        "B -",
-        0
+        "character B",
+        1
       ],
       "mask": [
         "close B",
-        0
-      ],
-      "hooks": [
-        "hook B",
         0
       ],
       "strength": 1.0,
@@ -617,19 +621,15 @@
     "class_type": "PairConditioningSetProperties",
     "inputs": {
       "positive_NEW": [
-        "A +",
+        "character A",
         0
       ],
       "negative_NEW": [
-        "A -",
-        0
+        "character A",
+        1
       ],
       "mask": [
         "mask A minus B",
-        0
-      ],
-      "hooks": [
-        "hook A",
         0
       ],
       "strength": 1.0,
@@ -651,19 +651,15 @@
         1
       ],
       "positive_NEW": [
-        "B +",
+        "character B",
         0
       ],
       "negative_NEW": [
-        "B -",
-        0
+        "character B",
+        1
       ],
       "mask": [
         "close B",
-        0
-      ],
-      "hooks": [
-        "hook B",
         0
       ],
       "strength": 1.0,
@@ -711,11 +707,23 @@
       "title": "upscale"
     }
   },
+  "hires model": {
+    "class_type": "OMGCharacterModel",
+    "inputs": {
+      "model": [
+        "ckpt",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "hires model"
+    }
+  },
   "hires": {
     "class_type": "KSampler",
     "inputs": {
       "model": [
-        "ckpt",
+        "hires model",
         0
       ],
       "positive": [

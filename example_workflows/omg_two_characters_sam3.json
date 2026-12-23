@@ -1,8 +1,8 @@
 {
  "id": "892d639f-cef8-5952-83aa-46b8523f5a1b",
  "revision": 0,
- "last_node_id": 47,
- "last_link_id": 89,
+ "last_node_id": 48,
+ "last_link_id": 111,
  "nodes": [
   {
    "id": 1,
@@ -40,7 +40,7 @@
      "links": [
       3,
       29,
-      80
+      110
      ]
     },
     {
@@ -50,8 +50,8 @@
      "links": [
       1,
       2,
-      32,
-      36
+      90,
+      100
      ]
     },
     {
@@ -86,7 +86,7 @@
     106
    ],
    "flags": {},
-   "order": 1,
+   "order": 4,
    "mode": 0,
    "properties": {
     "Node name for S&R": "EmptyLatentImage"
@@ -155,7 +155,7 @@
     180
    ],
    "flags": {},
-   "order": 8,
+   "order": 11,
    "mode": 0,
    "properties": {
     "Node name for S&R": "CLIPTextEncode"
@@ -212,7 +212,7 @@
     150
    ],
    "flags": {},
-   "order": 9,
+   "order": 12,
    "mode": 0,
    "properties": {
     "Node name for S&R": "CLIPTextEncode"
@@ -267,7 +267,7 @@
     78
    ],
    "flags": {},
-   "order": 7,
+   "order": 10,
    "mode": 0,
    "properties": {
     "Node name for S&R": "OMGAttentionStore"
@@ -327,7 +327,7 @@
     262
    ],
    "flags": {},
-   "order": 14,
+   "order": 15,
    "mode": 0,
    "properties": {
     "Node name for S&R": "KSampler"
@@ -455,7 +455,7 @@
     46
    ],
    "flags": {},
-   "order": 20,
+   "order": 23,
    "mode": 0,
    "properties": {
     "Node name for S&R": "VAEDecode"
@@ -500,7 +500,7 @@
     560
    ],
    "flags": {},
-   "order": 22,
+   "order": 25,
    "mode": 0,
    "properties": {
     "Node name for S&R": "SaveImage"
@@ -550,7 +550,7 @@
     98
    ],
    "flags": {},
-   "order": 2,
+   "order": 5,
    "mode": 2,
    "properties": {
     "Node name for S&R": "CheckpointLoaderSimple"
@@ -614,7 +614,7 @@
     100
    ],
    "flags": {},
-   "order": 10,
+   "order": 13,
    "mode": 2,
    "properties": {
     "Node name for S&R": "CLIPTextEncode"
@@ -668,7 +668,7 @@
     206
    ],
    "flags": {},
-   "order": 23,
+   "order": 26,
    "mode": 2,
    "properties": {
     "Node name for S&R": "SAM3_Detect"
@@ -782,7 +782,7 @@
     82
    ],
    "flags": {},
-   "order": 25,
+   "order": 28,
    "mode": 2,
    "properties": {
     "Node name for S&R": "GrowMask"
@@ -845,7 +845,7 @@
     82
    ],
    "flags": {},
-   "order": 27,
+   "order": 30,
    "mode": 2,
    "properties": {
     "Node name for S&R": "GrowMask"
@@ -908,7 +908,7 @@
     100
    ],
    "flags": {},
-   "order": 11,
+   "order": 14,
    "mode": 2,
    "properties": {
     "Node name for S&R": "CLIPTextEncode"
@@ -962,7 +962,7 @@
     206
    ],
    "flags": {},
-   "order": 24,
+   "order": 27,
    "mode": 2,
    "properties": {
     "Node name for S&R": "SAM3_Detect"
@@ -1076,7 +1076,7 @@
     82
    ],
    "flags": {},
-   "order": 26,
+   "order": 29,
    "mode": 2,
    "properties": {
     "Node name for S&R": "GrowMask"
@@ -1139,7 +1139,7 @@
     82
    ],
    "flags": {},
-   "order": 28,
+   "order": 31,
    "mode": 2,
    "properties": {
     "Node name for S&R": "GrowMask"
@@ -1205,7 +1205,7 @@
     126
    ],
    "flags": {},
-   "order": 29,
+   "order": 32,
    "mode": 2,
    "properties": {
     "Node name for S&R": "MaskComposite"
@@ -1287,7 +1287,7 @@
     26
    ],
    "flags": {},
-   "order": 31,
+   "order": 34,
    "mode": 2,
    "properties": {
     "Node name for S&R": "MaskToImage"
@@ -1324,7 +1324,7 @@
     340
    ],
    "flags": {},
-   "order": 35,
+   "order": 38,
    "mode": 2,
    "properties": {
     "Node name for S&R": "PreviewImage"
@@ -1359,7 +1359,7 @@
     26
    ],
    "flags": {},
-   "order": 30,
+   "order": 33,
    "mode": 2,
    "properties": {
     "Node name for S&R": "MaskToImage"
@@ -1396,7 +1396,7 @@
     340
    ],
    "flags": {},
-   "order": 34,
+   "order": 37,
    "mode": 2,
    "properties": {
     "Node name for S&R": "PreviewImage"
@@ -1431,7 +1431,7 @@
     66
    ],
    "flags": {},
-   "order": 21,
+   "order": 24,
    "mode": 2,
    "properties": {
     "Node name for S&R": "OMGAttentionInject"
@@ -1480,7 +1480,7 @@
     122
    ],
    "flags": {},
-   "order": 3,
+   "order": 6,
    "mode": 2,
    "properties": {
     "Node name for S&R": "ConditioningTimestepsRange"
@@ -1542,22 +1542,28 @@
   },
   {
    "id": 25,
-   "type": "CreateHookLora",
+   "type": "OMGLoadCharacterLora",
    "pos": [
     1200,
     780
    ],
    "size": [
     420,
-    106
+    126
    ],
    "flags": {},
-   "order": 4,
+   "order": 8,
    "mode": 2,
    "properties": {
-    "Node name for S&R": "CreateHookLora"
+    "Node name for S&R": "OMGLoadCharacterLora"
    },
    "inputs": [
+    {
+     "localized_name": "clip",
+     "name": "clip",
+     "type": "CLIP",
+     "link": 90
+    },
     {
      "localized_name": "lora_name",
      "name": "lora_name",
@@ -1584,24 +1590,24 @@
       "name": "strength_clip"
      },
      "link": null
-    },
-    {
-     "localized_name": "prev_hooks",
-     "name": "prev_hooks",
-     "shape": 7,
-     "type": "HOOKS",
-     "link": null
     }
    ],
    "outputs": [
     {
-     "localized_name": "HOOKS",
-     "name": "HOOKS",
-     "type": "HOOKS",
+     "localized_name": "CLIP",
+     "name": "CLIP",
+     "type": "CLIP",
      "links": [
-      33,
-      48,
-      68
+      91,
+      92
+     ]
+    },
+    {
+     "localized_name": "OMG_LORA",
+     "name": "OMG_LORA",
+     "type": "OMG_LORA",
+     "links": [
+      95
      ]
     }
    ],
@@ -1621,74 +1627,62 @@
   },
   {
    "id": 26,
-   "type": "SetClipHooks",
+   "type": "OMGSetCharacterLora",
    "pos": [
     3040,
-    780
+    996
    ],
    "size": [
     300,
-    102
+    66
    ],
    "flags": {},
-   "order": 12,
+   "order": 21,
    "mode": 2,
    "properties": {
-    "Node name for S&R": "SetClipHooks"
+    "Node name for S&R": "OMGSetCharacterLora"
    },
    "inputs": [
     {
-     "localized_name": "clip",
-     "name": "clip",
-     "type": "CLIP",
-     "link": 32
+     "localized_name": "positive",
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 93
     },
     {
-     "localized_name": "apply_to_conds",
-     "name": "apply_to_conds",
-     "type": "BOOLEAN",
-     "widget": {
-      "name": "apply_to_conds"
-     },
-     "link": null
+     "localized_name": "negative",
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 94
     },
     {
-     "localized_name": "schedule_clip",
-     "name": "schedule_clip",
-     "type": "BOOLEAN",
-     "widget": {
-      "name": "schedule_clip"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "hooks",
-     "name": "hooks",
-     "shape": 7,
-     "type": "HOOKS",
-     "link": 33
+     "localized_name": "lora",
+     "name": "lora",
+     "type": "OMG_LORA",
+     "link": 95
     }
    ],
    "outputs": [
     {
-     "localized_name": "CLIP",
-     "name": "CLIP",
-     "type": "CLIP",
+     "localized_name": "positive",
+     "name": "positive",
+     "type": "CONDITIONING",
      "links": [
-      34,
-      35
+      96,
+      98
+     ]
+    },
+    {
+     "localized_name": "negative",
+     "name": "negative",
+     "type": "CONDITIONING",
+     "links": [
+      97,
+      99
      ]
     }
    ],
-   "title": "clip A",
-   "widgets_values": [
-    true,
-    false
-   ],
-   "widgets_values_named": {
-    "apply_to_conds": true,
-    "schedule_clip": false
-   }
+   "title": "character A"
   },
   {
    "id": 27,
@@ -1700,61 +1694,6 @@
    "size": [
     420,
     170
-   ],
-   "flags": {},
-   "order": 16,
-   "mode": 2,
-   "properties": {
-    "Node name for S&R": "CLIPTextEncode"
-   },
-   "inputs": [
-    {
-     "localized_name": "text",
-     "name": "text",
-     "type": "STRING",
-     "widget": {
-      "name": "text"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "clip",
-     "name": "clip",
-     "type": "CLIP",
-     "link": 34
-    }
-   ],
-   "outputs": [
-    {
-     "localized_name": "CONDITIONING",
-     "name": "CONDITIONING",
-     "type": "CONDITIONING",
-     "links": [
-      45,
-      65
-     ]
-    }
-   ],
-   "title": "Prompt A (trigger word, class, scene)",
-   "widgets_values": [
-    "character_a, knight, duo, standing side by side, arm around shoulders, smile, full body, simple background"
-   ],
-   "widgets_values_named": {
-    "text": "character_a, knight, duo, standing side by side, arm around shoulders, smile, full body, simple background"
-   },
-   "color": "#332922",
-   "bgcolor": "#593930"
-  },
-  {
-   "id": 28,
-   "type": "CLIPTextEncode",
-   "pos": [
-    3040,
-    932
-   ],
-   "size": [
-    300,
-    130
    ],
    "flags": {},
    "order": 17,
@@ -1776,7 +1715,7 @@
      "localized_name": "clip",
      "name": "clip",
      "type": "CLIP",
-     "link": 35
+     "link": 91
     }
    ],
    "outputs": [
@@ -1785,8 +1724,61 @@
      "name": "CONDITIONING",
      "type": "CONDITIONING",
      "links": [
-      46,
-      66
+      93
+     ]
+    }
+   ],
+   "title": "Prompt A (trigger word, class, scene)",
+   "widgets_values": [
+    "character_a, knight, duo, standing side by side, arm around shoulders, smile, full body, simple background"
+   ],
+   "widgets_values_named": {
+    "text": "character_a, knight, duo, standing side by side, arm around shoulders, smile, full body, simple background"
+   },
+   "color": "#332922",
+   "bgcolor": "#593930"
+  },
+  {
+   "id": 28,
+   "type": "CLIPTextEncode",
+   "pos": [
+    3040,
+    780
+   ],
+   "size": [
+    300,
+    130
+   ],
+   "flags": {},
+   "order": 18,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "CLIPTextEncode"
+   },
+   "inputs": [
+    {
+     "localized_name": "text",
+     "name": "text",
+     "type": "STRING",
+     "widget": {
+      "name": "text"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "clip",
+     "name": "clip",
+     "type": "CLIP",
+     "link": 92
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "CONDITIONING",
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      94
      ]
     }
    ],
@@ -1800,22 +1792,28 @@
   },
   {
    "id": 29,
-   "type": "CreateHookLora",
+   "type": "OMGLoadCharacterLora",
    "pos": [
     1200,
     1156
    ],
    "size": [
     420,
-    106
+    126
    ],
    "flags": {},
-   "order": 5,
+   "order": 9,
    "mode": 2,
    "properties": {
-    "Node name for S&R": "CreateHookLora"
+    "Node name for S&R": "OMGLoadCharacterLora"
    },
    "inputs": [
+    {
+     "localized_name": "clip",
+     "name": "clip",
+     "type": "CLIP",
+     "link": 100
+    },
     {
      "localized_name": "lora_name",
      "name": "lora_name",
@@ -1842,24 +1840,24 @@
       "name": "strength_clip"
      },
      "link": null
-    },
-    {
-     "localized_name": "prev_hooks",
-     "name": "prev_hooks",
-     "shape": 7,
-     "type": "HOOKS",
-     "link": null
     }
    ],
    "outputs": [
     {
-     "localized_name": "HOOKS",
-     "name": "HOOKS",
-     "type": "HOOKS",
+     "localized_name": "CLIP",
+     "name": "CLIP",
+     "type": "CLIP",
      "links": [
-      37,
-      55,
-      74
+      101,
+      102
+     ]
+    },
+    {
+     "localized_name": "OMG_LORA",
+     "name": "OMG_LORA",
+     "type": "OMG_LORA",
+     "links": [
+      105
      ]
     }
    ],
@@ -1879,74 +1877,62 @@
   },
   {
    "id": 30,
-   "type": "SetClipHooks",
+   "type": "OMGSetCharacterLora",
    "pos": [
     3040,
-    1112
+    1328
    ],
    "size": [
     300,
-    102
+    66
    ],
    "flags": {},
-   "order": 13,
+   "order": 22,
    "mode": 2,
    "properties": {
-    "Node name for S&R": "SetClipHooks"
+    "Node name for S&R": "OMGSetCharacterLora"
    },
    "inputs": [
     {
-     "localized_name": "clip",
-     "name": "clip",
-     "type": "CLIP",
-     "link": 36
+     "localized_name": "positive",
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 103
     },
     {
-     "localized_name": "apply_to_conds",
-     "name": "apply_to_conds",
-     "type": "BOOLEAN",
-     "widget": {
-      "name": "apply_to_conds"
-     },
-     "link": null
+     "localized_name": "negative",
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 104
     },
     {
-     "localized_name": "schedule_clip",
-     "name": "schedule_clip",
-     "type": "BOOLEAN",
-     "widget": {
-      "name": "schedule_clip"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "hooks",
-     "name": "hooks",
-     "shape": 7,
-     "type": "HOOKS",
-     "link": 37
+     "localized_name": "lora",
+     "name": "lora",
+     "type": "OMG_LORA",
+     "link": 105
     }
    ],
    "outputs": [
     {
-     "localized_name": "CLIP",
-     "name": "CLIP",
-     "type": "CLIP",
+     "localized_name": "positive",
+     "name": "positive",
+     "type": "CONDITIONING",
      "links": [
-      38,
-      39
+      106,
+      108
+     ]
+    },
+    {
+     "localized_name": "negative",
+     "name": "negative",
+     "type": "CONDITIONING",
+     "links": [
+      107,
+      109
      ]
     }
    ],
-   "title": "clip B",
-   "widgets_values": [
-    true,
-    false
-   ],
-   "widgets_values_named": {
-    "apply_to_conds": true,
-    "schedule_clip": false
-   }
+   "title": "character B"
   },
   {
    "id": 31,
@@ -1958,61 +1944,6 @@
    "size": [
     420,
     170
-   ],
-   "flags": {},
-   "order": 18,
-   "mode": 2,
-   "properties": {
-    "Node name for S&R": "CLIPTextEncode"
-   },
-   "inputs": [
-    {
-     "localized_name": "text",
-     "name": "text",
-     "type": "STRING",
-     "widget": {
-      "name": "text"
-     },
-     "link": null
-    },
-    {
-     "localized_name": "clip",
-     "name": "clip",
-     "type": "CLIP",
-     "link": 38
-    }
-   ],
-   "outputs": [
-    {
-     "localized_name": "CONDITIONING",
-     "name": "CONDITIONING",
-     "type": "CONDITIONING",
-     "links": [
-      52,
-      71
-     ]
-    }
-   ],
-   "title": "Prompt B (trigger word, class, scene)",
-   "widgets_values": [
-    "character_b, wizard, duo, standing side by side, arm around shoulders, smile, full body, simple background"
-   ],
-   "widgets_values_named": {
-    "text": "character_b, wizard, duo, standing side by side, arm around shoulders, smile, full body, simple background"
-   },
-   "color": "#332922",
-   "bgcolor": "#593930"
-  },
-  {
-   "id": 32,
-   "type": "CLIPTextEncode",
-   "pos": [
-    3040,
-    1264
-   ],
-   "size": [
-    300,
-    130
    ],
    "flags": {},
    "order": 19,
@@ -2034,7 +1965,7 @@
      "localized_name": "clip",
      "name": "clip",
      "type": "CLIP",
-     "link": 39
+     "link": 101
     }
    ],
    "outputs": [
@@ -2043,8 +1974,61 @@
      "name": "CONDITIONING",
      "type": "CONDITIONING",
      "links": [
-      53,
-      72
+      103
+     ]
+    }
+   ],
+   "title": "Prompt B (trigger word, class, scene)",
+   "widgets_values": [
+    "character_b, wizard, duo, standing side by side, arm around shoulders, smile, full body, simple background"
+   ],
+   "widgets_values_named": {
+    "text": "character_b, wizard, duo, standing side by side, arm around shoulders, smile, full body, simple background"
+   },
+   "color": "#332922",
+   "bgcolor": "#593930"
+  },
+  {
+   "id": 32,
+   "type": "CLIPTextEncode",
+   "pos": [
+    3040,
+    1112
+   ],
+   "size": [
+    300,
+    130
+   ],
+   "flags": {},
+   "order": 20,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "CLIPTextEncode"
+   },
+   "inputs": [
+    {
+     "localized_name": "text",
+     "name": "text",
+     "type": "STRING",
+     "widget": {
+      "name": "text"
+     },
+     "link": null
+    },
+    {
+     "localized_name": "clip",
+     "name": "clip",
+     "type": "CLIP",
+     "link": 102
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "CONDITIONING",
+     "name": "CONDITIONING",
+     "type": "CONDITIONING",
+     "links": [
+      104
      ]
     }
    ],
@@ -2068,7 +2052,7 @@
     162
    ],
    "flags": {},
-   "order": 15,
+   "order": 16,
    "mode": 2,
    "properties": {
     "Node name for S&R": "PairConditioningSetProperties"
@@ -2166,7 +2150,7 @@
     202
    ],
    "flags": {},
-   "order": 32,
+   "order": 35,
    "mode": 2,
    "properties": {
     "Node name for S&R": "PairConditioningSetPropertiesAndCombine"
@@ -2188,13 +2172,13 @@
      "localized_name": "positive_NEW",
      "name": "positive_NEW",
      "type": "CONDITIONING",
-     "link": 45
+     "link": 96
     },
     {
      "localized_name": "negative_NEW",
      "name": "negative_NEW",
      "type": "CONDITIONING",
-     "link": 46
+     "link": 97
     },
     {
      "localized_name": "strength",
@@ -2226,7 +2210,7 @@
      "name": "hooks",
      "shape": 7,
      "type": "HOOKS",
-     "link": 48
+     "link": null
     },
     {
      "localized_name": "timesteps",
@@ -2276,7 +2260,7 @@
     202
    ],
    "flags": {},
-   "order": 36,
+   "order": 39,
    "mode": 2,
    "properties": {
     "Node name for S&R": "PairConditioningSetPropertiesAndCombine"
@@ -2298,13 +2282,13 @@
      "localized_name": "positive_NEW",
      "name": "positive_NEW",
      "type": "CONDITIONING",
-     "link": 52
+     "link": 106
     },
     {
      "localized_name": "negative_NEW",
      "name": "negative_NEW",
      "type": "CONDITIONING",
-     "link": 53
+     "link": 107
     },
     {
      "localized_name": "strength",
@@ -2336,7 +2320,7 @@
      "name": "hooks",
      "shape": 7,
      "type": "HOOKS",
-     "link": 55
+     "link": null
     },
     {
      "localized_name": "timesteps",
@@ -2386,7 +2370,7 @@
     106
    ],
    "flags": {},
-   "order": 38,
+   "order": 41,
    "mode": 2,
    "properties": {
     "Node name for S&R": "PairConditioningSetDefaultCombine"
@@ -2456,7 +2440,7 @@
     262
    ],
    "flags": {},
-   "order": 40,
+   "order": 43,
    "mode": 2,
    "properties": {
     "Node name for S&R": "KSampler"
@@ -2583,7 +2567,7 @@
     162
    ],
    "flags": {},
-   "order": 33,
+   "order": 36,
    "mode": 2,
    "properties": {
     "Node name for S&R": "PairConditioningSetProperties"
@@ -2593,13 +2577,13 @@
      "localized_name": "positive_NEW",
      "name": "positive_NEW",
      "type": "CONDITIONING",
-     "link": 65
+     "link": 98
     },
     {
      "localized_name": "negative_NEW",
      "name": "negative_NEW",
      "type": "CONDITIONING",
-     "link": 66
+     "link": 99
     },
     {
      "localized_name": "strength",
@@ -2631,7 +2615,7 @@
      "name": "hooks",
      "shape": 7,
      "type": "HOOKS",
-     "link": 68
+     "link": null
     },
     {
      "localized_name": "timesteps",
@@ -2681,7 +2665,7 @@
     202
    ],
    "flags": {},
-   "order": 37,
+   "order": 40,
    "mode": 2,
    "properties": {
     "Node name for S&R": "PairConditioningSetPropertiesAndCombine"
@@ -2703,13 +2687,13 @@
      "localized_name": "positive_NEW",
      "name": "positive_NEW",
      "type": "CONDITIONING",
-     "link": 71
+     "link": 108
     },
     {
      "localized_name": "negative_NEW",
      "name": "negative_NEW",
      "type": "CONDITIONING",
-     "link": 72
+     "link": 109
     },
     {
      "localized_name": "strength",
@@ -2741,7 +2725,7 @@
      "name": "hooks",
      "shape": 7,
      "type": "HOOKS",
-     "link": 74
+     "link": null
     },
     {
      "localized_name": "timesteps",
@@ -2791,7 +2775,7 @@
     106
    ],
    "flags": {},
-   "order": 39,
+   "order": 42,
    "mode": 2,
    "properties": {
     "Node name for S&R": "PairConditioningSetDefaultCombine"
@@ -2861,7 +2845,7 @@
     82
    ],
    "flags": {},
-   "order": 41,
+   "order": 44,
    "mode": 2,
    "properties": {
     "Node name for S&R": "LatentUpscaleBy"
@@ -2924,7 +2908,7 @@
     262
    ],
    "flags": {},
-   "order": 42,
+   "order": 45,
    "mode": 2,
    "properties": {
     "Node name for S&R": "KSampler"
@@ -2934,7 +2918,7 @@
      "localized_name": "model",
      "name": "model",
      "type": "MODEL",
-     "link": 80
+     "link": 111
     },
     {
      "localized_name": "seed",
@@ -3051,7 +3035,7 @@
     46
    ],
    "flags": {},
-   "order": 43,
+   "order": 46,
    "mode": 2,
    "properties": {
     "Node name for S&R": "VAEDecode"
@@ -3094,7 +3078,7 @@
     800
    ],
    "flags": {},
-   "order": 44,
+   "order": 47,
    "mode": 2,
    "properties": {
     "Node name for S&R": "SaveImage"
@@ -3144,7 +3128,7 @@
     82
    ],
    "flags": {},
-   "order": 0,
+   "order": 1,
    "mode": 0,
    "inputs": [
     {
@@ -3196,7 +3180,7 @@
     560
    ],
    "flags": {},
-   "order": 0,
+   "order": 2,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -3220,7 +3204,7 @@
     800
    ],
    "flags": {},
-   "order": 0,
+   "order": 3,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -3231,6 +3215,43 @@
    ],
    "color": "#432",
    "bgcolor": "#653"
+  },
+  {
+   "id": 48,
+   "type": "OMGCharacterModel",
+   "pos": [
+    4060,
+    1214
+   ],
+   "size": [
+    300,
+    26
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 2,
+   "properties": {
+    "Node name for S&R": "OMGCharacterModel"
+   },
+   "inputs": [
+    {
+     "localized_name": "model",
+     "name": "model",
+     "type": "MODEL",
+     "link": 110
+    }
+   ],
+   "outputs": [
+    {
+     "localized_name": "MODEL",
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      111
+     ]
+    }
+   ],
+   "title": "OMG Character Model"
   }
  ],
  "links": [
@@ -3483,70 +3504,6 @@
    "LATENT"
   ],
   [
-   32,
-   1,
-   1,
-   26,
-   0,
-   "CLIP"
-  ],
-  [
-   33,
-   25,
-   0,
-   26,
-   3,
-   "HOOKS"
-  ],
-  [
-   34,
-   26,
-   0,
-   27,
-   1,
-   "CLIP"
-  ],
-  [
-   35,
-   26,
-   0,
-   28,
-   1,
-   "CLIP"
-  ],
-  [
-   36,
-   1,
-   1,
-   30,
-   0,
-   "CLIP"
-  ],
-  [
-   37,
-   29,
-   0,
-   30,
-   3,
-   "HOOKS"
-  ],
-  [
-   38,
-   30,
-   0,
-   31,
-   1,
-   "CLIP"
-  ],
-  [
-   39,
-   30,
-   0,
-   32,
-   1,
-   "CLIP"
-  ],
-  [
    40,
    3,
    0,
@@ -3587,36 +3544,12 @@
    "CONDITIONING"
   ],
   [
-   45,
-   27,
-   0,
-   34,
-   2,
-   "CONDITIONING"
-  ],
-  [
-   46,
-   28,
-   0,
-   34,
-   3,
-   "CONDITIONING"
-  ],
-  [
    47,
    18,
    0,
    34,
    6,
    "MASK"
-  ],
-  [
-   48,
-   25,
-   0,
-   34,
-   7,
-   "HOOKS"
   ],
   [
    49,
@@ -3643,36 +3576,12 @@
    "CONDITIONING"
   ],
   [
-   52,
-   31,
-   0,
-   35,
-   2,
-   "CONDITIONING"
-  ],
-  [
-   53,
-   32,
-   0,
-   35,
-   3,
-   "CONDITIONING"
-  ],
-  [
    54,
    17,
    0,
    35,
    6,
    "MASK"
-  ],
-  [
-   55,
-   29,
-   0,
-   35,
-   7,
-   "HOOKS"
   ],
   [
    56,
@@ -3747,36 +3656,12 @@
    "LATENT"
   ],
   [
-   65,
-   27,
-   0,
-   38,
-   0,
-   "CONDITIONING"
-  ],
-  [
-   66,
-   28,
-   0,
-   38,
-   1,
-   "CONDITIONING"
-  ],
-  [
    67,
    18,
    0,
    38,
    4,
    "MASK"
-  ],
-  [
-   68,
-   25,
-   0,
-   38,
-   5,
-   "HOOKS"
   ],
   [
    69,
@@ -3795,36 +3680,12 @@
    "CONDITIONING"
   ],
   [
-   71,
-   31,
-   0,
-   39,
-   2,
-   "CONDITIONING"
-  ],
-  [
-   72,
-   32,
-   0,
-   39,
-   3,
-   "CONDITIONING"
-  ],
-  [
    73,
    17,
    0,
    39,
    6,
    "MASK"
-  ],
-  [
-   74,
-   29,
-   0,
-   39,
-   7,
-   "HOOKS"
   ],
   [
    75,
@@ -3865,14 +3726,6 @@
    41,
    0,
    "LATENT"
-  ],
-  [
-   80,
-   1,
-   0,
-   42,
-   0,
-   "MODEL"
   ],
   [
    81,
@@ -3945,6 +3798,182 @@
    42,
    1,
    "INT"
+  ],
+  [
+   90,
+   1,
+   1,
+   25,
+   0,
+   "CLIP"
+  ],
+  [
+   91,
+   25,
+   0,
+   27,
+   1,
+   "CLIP"
+  ],
+  [
+   92,
+   25,
+   0,
+   28,
+   1,
+   "CLIP"
+  ],
+  [
+   93,
+   27,
+   0,
+   26,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   94,
+   28,
+   0,
+   26,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   95,
+   25,
+   1,
+   26,
+   2,
+   "OMG_LORA"
+  ],
+  [
+   96,
+   26,
+   0,
+   34,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   97,
+   26,
+   1,
+   34,
+   3,
+   "CONDITIONING"
+  ],
+  [
+   98,
+   26,
+   0,
+   38,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   99,
+   26,
+   1,
+   38,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   100,
+   1,
+   1,
+   29,
+   0,
+   "CLIP"
+  ],
+  [
+   101,
+   29,
+   0,
+   31,
+   1,
+   "CLIP"
+  ],
+  [
+   102,
+   29,
+   0,
+   32,
+   1,
+   "CLIP"
+  ],
+  [
+   103,
+   31,
+   0,
+   30,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   104,
+   32,
+   0,
+   30,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   105,
+   29,
+   1,
+   30,
+   2,
+   "OMG_LORA"
+  ],
+  [
+   106,
+   30,
+   0,
+   35,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   107,
+   30,
+   1,
+   35,
+   3,
+   "CONDITIONING"
+  ],
+  [
+   108,
+   30,
+   0,
+   39,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   109,
+   30,
+   1,
+   39,
+   3,
+   "CONDITIONING"
+  ],
+  [
+   110,
+   1,
+   0,
+   48,
+   0,
+   "MODEL"
+  ],
+  [
+   111,
+   48,
+   0,
+   42,
+   0,
+   "MODEL"
   ]
  ],
  "groups": [

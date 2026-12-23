@@ -38,7 +38,7 @@ node(ck, "CheckpointLoaderSimple", ckpt_name=CHECKPOINT)
 lat = node("latent", "EmptyLatentImage", width=896, height=1152, batch_size=1)
 gp, gn = text("global +", [ck, 1], GLOBAL), text("global -", [ck, 1], NEGATIVE)
 
-# Stage 1: global prompt, no LoRA. The store node records the attention maps.
+# Stage 1: global prompt, no LoRA. The store node records the steps.
 node("omg store", "OMGAttentionStore", model=[ck, 0], start_percent=T_STAR)
 node(
     "stage 1",
@@ -77,23 +77,22 @@ for tag in ("A", "B"):
     node(f"mask image {tag}", "MaskToImage", mask=masks[tag])
     node(f"preview mask {tag}", "PreviewImage", images=[f"mask image {tag}", 0])
 
-# Stage 2: same seed and latent. Global only before T*, then each LoRA in its mask, with the stage-1 maps injected.
+# Stage 2: same seed and latent. Global only before T*, then each LoRA in its mask, with the stage-1 attention injected.
 node("omg inject", "OMGAttentionInject", model=[ck, 0], store=["omg store", 1], stage1=["stage 1", 0])
 node("after T*", "ConditioningTimestepsRange", start_percent=T_STAR, end_percent=1.0)
 chars = []
 for tag, lora, prompt in (("A", LORA_A, PROMPT_A), ("B", LORA_B, PROMPT_B)):
-    node(f"hook {tag}", "CreateHookLora", lora_name=lora, strength_model=1.0, strength_clip=1.0)
+    node(f"lora {tag}", "OMGLoadCharacterLora", clip=[ck, 1], lora_name=lora, strength_model=1.0, strength_clip=1.0)
+    clip = [f"lora {tag}", 0]
+    key = f"character {tag}"
     node(
-        f"clip {tag}", "SetClipHooks", clip=[ck, 1], apply_to_conds=True, schedule_clip=False, hooks=[f"hook {tag}", 0]
+        key,
+        "OMGSetCharacterLora",
+        positive=text(f"{tag} +", clip, prompt),
+        negative=text(f"{tag} -", clip, NEGATIVE),
+        lora=[f"lora {tag}", 1],
     )
-    chars.append(
-        (
-            text(f"{tag} +", [f"clip {tag}", 0], prompt),
-            text(f"{tag} -", [f"clip {tag}", 0], NEGATIVE),
-            masks[tag],
-            [f"hook {tag}", 0],
-        )
-    )
+    chars.append(([key, 0], [key, 1], masks[tag]))
 
 
 def conditioning(prefix, staged):
@@ -104,8 +103,8 @@ def conditioning(prefix, staged):
         node(
             prev, "PairConditioningSetProperties", positive_NEW=gp, negative_NEW=gn, timesteps=["after T*", 1], **common
         )
-    for tag, (cp, cn, m, h) in zip(("A", "B"), chars, strict=True):
-        inputs = dict(positive_NEW=cp, negative_NEW=cn, mask=m, hooks=h, **common)
+    for tag, (cp, cn, m) in zip(("A", "B"), chars, strict=True):
+        inputs = dict(positive_NEW=cp, negative_NEW=cn, mask=m, **common)
         if staged:
             inputs["timesteps"] = ["after T*", 0]
         key = f"{prefix} {tag}"
@@ -142,10 +141,11 @@ node(
 # Hires: 1.5x, the same masked LoRAs for all steps, no injection.
 hp, hn = conditioning("hires", staged=False)
 node("upscale", "LatentUpscaleBy", samples=["stage 2", 0], upscale_method="bislerp", scale_by=1.5)
+node("hires model", "OMGCharacterModel", model=[ck, 0])
 node(
     "hires",
     "KSampler",
-    model=[ck, 0],
+    model=["hires model", 0],
     positive=hp,
     negative=hn,
     latent_image=["upscale", 0],

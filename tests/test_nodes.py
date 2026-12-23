@@ -1,0 +1,238 @@
+"""Tests for the sampler wrappers. They need only torch, not ComfyUI."""
+
+import contextlib
+import importlib.util
+import io
+import pathlib
+import sys
+import types
+import unittest
+
+import torch
+
+# ComfyUI loads this folder as a package, so the tests do the same.
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("omg", ROOT / "__init__.py", submodule_search_locations=[str(ROOT)])
+sys.modules["omg"] = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(sys.modules["omg"])
+
+from omg.character_lora import COND_KEY, CharacterLora, CharacterLoras, LoraLayer, replaced_forwards, tag  # noqa: E402
+from omg.nodes import OMGAttentionInject, OMGAttentionStore, OMGCharacterModel, OMGSetCharacterLora  # noqa: E402
+from omg.omg_attention import BLOCKS, Injector, Stage1Recorder, Store  # noqa: E402
+
+HEADS, DIM = 2, 8
+GLOBAL, NEGATIVE, CHARACTER = (torch.full((1, 5, 4), float(n)) for n in (1, 2, 3))
+
+
+def cond(uuid, text, **options):
+    return {"uuid": uuid, "cross_attn": text, **options}
+
+
+class Executor:
+    """What ComfyUI gives to a wrapper: a call to the next function, and the guider."""
+
+    def __init__(self, function, conds=()):
+        self.function = function
+        self.class_obj = types.SimpleNamespace(conds={"positive": list(conds)}, model_patcher=None)
+
+    def __call__(self, *args, **kwargs):
+        return self.function(*args, **kwargs)
+
+
+class Unet:
+    """Records the batch of each model call. The output is the input, so the tests can follow the rows."""
+
+    def __init__(self):
+        self.calls = []
+
+    def __call__(self, x, timesteps, context, y, control, transformer_options):
+        self.calls.append(types.SimpleNamespace(x=x, timesteps=timesteps, context=context, y=y))
+        return x
+
+
+def run_steps(wrapper, conds, steps, unet, split=False):
+    """A sampler: `steps` is a list of (sigma, value of the latent). `split` gives each prompt its own model call."""
+    outputs = []
+
+    def sampler():
+        for sigma, value in steps:
+            sigmas = torch.tensor([sigma])
+
+            def predict(x, timestep, sigmas=sigmas):
+                for group in [[c] for c in conds] if split else [conds]:
+                    n = len(group)
+                    options = {"sigmas": sigmas, "uuids": [c["uuid"] for c in group]}
+                    context = torch.cat([c["cross_attn"] for c in group])
+                    outputs.append(
+                        wrapper.model_call(
+                            Executor(unet), x.repeat(n, 1, 1, 1), sigmas.repeat(n), context, None, None, options
+                        )
+                    )
+
+            wrapper.predict(Executor(predict), torch.full((1, 4, 2, 2), value), sigmas)
+
+    with contextlib.redirect_stdout(io.StringIO()):
+        wrapper.sample(Executor(sampler, conds))
+    return outputs
+
+
+class AttentionInjectionTest(unittest.TestCase):
+    STAGE1 = [(9.0, 0.1), (2.0, 0.2), (1.0, 0.3)]  # T* is at sigma 2
+
+    def setUp(self):
+        self.store = Store(sigma_start=2.0)
+        run_steps(Stage1Recorder(self.store), [cond("p", GLOBAL), cond("n", NEGATIVE)], self.STAGE1, Unet())
+        self.injector, self.unet = Injector(self.store), Unet()
+        self.conds = [cond("p2", GLOBAL), cond("a", CHARACTER, **{COND_KEY: object()}), cond("n2", NEGATIVE)]
+
+    def test_stage1_records_one_input_for_each_step_from_t_star(self):
+        self.assertEqual([sigma for sigma, _ in self.store.inputs], [2.0, 1.0])
+        self.assertEqual([tuple(x.shape) for _, x in self.store.inputs], [(1, 4, 2, 2)] * 2)
+        self.assertAlmostEqual(float(self.store.inputs[1][1].mean()), 0.3, places=5)
+
+    def test_stage1_records_once_when_comfyui_splits_the_batch(self):
+        recorder = Stage1Recorder(Store(sigma_start=2.0))
+        run_steps(recorder, [cond("p", GLOBAL), cond("n", NEGATIVE)], self.STAGE1, Unet(), split=True)
+        self.assertEqual([sigma for sigma, _ in recorder.store.inputs], [2.0, 1.0])
+
+    def test_two_steps_with_the_same_sigma_are_two_inputs(self):
+        recorder = Stage1Recorder(Store(sigma_start=2.0))  # for example, the sampler "heun"
+        run_steps(recorder, [cond("p", GLOBAL)], [(2.0, 0.1), (1.0, 0.2), (1.0, 0.3)], Unet())
+        self.assertEqual([round(float(x.mean()), 1) for _, x in recorder.store.inputs], [0.1, 0.2, 0.3])
+
+    def test_global_prompts_run_with_their_stage1_input(self):
+        outputs = run_steps(self.injector, self.conds, [(9.0, 0.1), (2.0, 0.7), (1.0, 0.8)], self.unet)
+        self.assertEqual([call.x.shape[0] for call in self.unet.calls], [3, 5, 5])  # nothing before T*
+        last = self.unet.calls[-1]
+        torch.testing.assert_close(last.x[3:], torch.full((2, 4, 2, 2), 0.3))
+        torch.testing.assert_close(last.context[3:], torch.cat([GLOBAL, NEGATIVE]))
+        self.assertEqual(last.timesteps.shape[0], 5)
+        torch.testing.assert_close(outputs[-1], torch.full((3, 4, 2, 2), 0.8))  # no stage-1 row in the output
+        self.assertEqual(self.injector.summary(), "[omg] injected 2 of 2 steps")
+
+    def test_injection_when_comfyui_splits_the_batch(self):
+        run_steps(self.injector, self.conds, [(2.0, 0.7), (1.0, 0.8)], self.unet, split=True)
+        self.assertEqual([call.x.shape[0] for call in self.unet.calls], [2, 1, 2] * 2)
+        self.assertEqual(self.injector.summary(), "[omg] injected 2 of 2 steps")
+
+    def test_other_steps_are_not_injected(self):
+        run_steps(self.injector, self.conds, [(1.9, 0.7), (1.0, 0.8)], self.unet)
+        self.assertEqual(self.injector.summary(), "[omg] injected 1 of 2 steps")
+
+    def test_other_prompt_is_not_injected(self):
+        run_steps(self.injector, [cond("x", CHARACTER)], [(2.0, 0.7), (1.0, 0.8)], self.unet)
+        self.assertEqual(self.injector.summary(), "[omg] injected 0 of 2 steps")
+
+    def test_attention_uses_the_stage1_map(self):
+        q, k, v = (torch.randn(3, n, HEADS * DIM) for n in (6, 5, 5))
+        k[2], v[2] = k[0], v[0]  # row 2 is the stage-1 pass of row 0: the same text
+        self.injector.swap = (torch.tensor([0]), torch.tensor([2]))
+        out = self.injector.attention(q, k, v, {"n_heads": HEADS})
+
+        def heads(t):
+            return t.view(3, -1, HEADS, DIM).transpose(1, 2)
+
+        maps = (heads(q) @ heads(k).transpose(-1, -2) * DIM**-0.5).softmax(-1)
+        maps[0] = maps[2]  # equation 7 of the paper
+        expected = (maps @ heads(v)).transpose(1, 2).reshape(q.shape)
+        torch.testing.assert_close(out, expected, atol=1e-5, rtol=1e-5)
+
+    def test_hook_loras_give_a_clear_error(self):
+        with self.assertRaisesRegex(ValueError, "hook LoRAs"):
+            run_steps(self.injector, [cond("a", CHARACTER, hooks=object())], [], self.unet)
+
+
+class AddOne:
+    """An adapter that adds its value."""
+
+    def __init__(self, value):
+        self.value = value
+
+    def h(self, x, base):
+        return torch.full_like(base, self.value)
+
+    def g(self, y):
+        return y
+
+
+class CharacterLoraTest(unittest.TestCase):
+    def test_each_lora_changes_only_its_rows(self):
+        a, b = CharacterLora("a", {}, 1.0), CharacterLora("b", {}, 1.0)
+        loras = CharacterLoras()
+        loras.lora_of = {"a+": a, "a-": a, "b+": b}
+        module = torch.nn.Linear(4, 4, bias=False)
+        layer = LoraLayer(module, loras.rows)
+        layer.adapters = {a: AddOne(1.0), b: AddOne(10.0)}
+        x = torch.zeros(4, 3, 4)
+        options = {"uuids": ["a+", "global", "b+", "a-"]}
+        with torch.no_grad(), replaced_forwards([layer]):
+            out = loras.model_call(Executor(lambda x, *_: module(x)), x, None, None, None, None, options)
+        self.assertEqual(out[:, 0, 0].tolist(), [1.0, 0.0, 10.0, 1.0])
+        self.assertEqual(loras.rows, {})
+
+    def test_forwards_come_back_after_an_error(self):
+        module, other = torch.nn.Linear(4, 4), torch.nn.Linear(4, 4)
+        other.forward = previous = object()  # another custom node changed this layer before
+        with self.assertRaises(RuntimeError), replaced_forwards([LoraLayer(m, {}) for m in (module, other)]):
+            raise RuntimeError
+        self.assertNotIn("forward", vars(module))
+        self.assertNotIn("comfy_force_forward", vars(module))
+        self.assertIs(other.forward, previous)
+
+    def test_tag_does_not_change_the_input(self):
+        lora, prompt = object(), [[GLOBAL, {"pooled_output": 1}]]
+        self.assertEqual(tag(prompt, lora)[0][1], {"pooled_output": 1, COND_KEY: lora})
+        self.assertEqual(prompt[0][1], {"pooled_output": 1})
+
+    def test_dora_gives_a_clear_error(self):
+        with self.assertRaisesRegex(ValueError, "DoRA"):
+            CharacterLora("a", {"layer.dora_scale": None}, 1.0)
+
+
+class FakeModel:
+    """The parts of a ComfyUI model patcher that the nodes use."""
+
+    def __init__(self):
+        self.wrappers, self.blocks = [], []
+
+    def clone(self):
+        return FakeModel()
+
+    def get_model_object(self, name):
+        return types.SimpleNamespace(percent_to_sigma=lambda percent: 10 * (1 - percent))
+
+    def add_wrapper_with_key(self, kind, key, wrapper):
+        self.wrappers.append((kind, key))
+
+    def set_model_attn2_replace(self, patch, name, number):
+        self.blocks.append((name, number))
+
+
+class NodesTest(unittest.TestCase):
+    def test_store_node(self):
+        model, store = OMGAttentionStore().run(FakeModel(), 0.3)
+        self.assertAlmostEqual(store.sigma_start, 7.0)
+        self.assertEqual({key for _, key in model.wrappers}, {"omg_record"})
+
+    def test_inject_node_adds_the_loras_before_the_injection(self):
+        source = FakeModel()
+        (model,) = OMGAttentionInject().run(source, Store(1.0), None)
+        keys = [key for kind, key in model.wrappers if kind == "diffusion_model"]
+        self.assertEqual(keys, ["omg_loras", "omg_inject"])
+        self.assertEqual(model.blocks, BLOCKS)
+        self.assertEqual(source.wrappers, [])
+
+    def test_character_model_node(self):
+        (model,) = OMGCharacterModel().run(FakeModel())
+        self.assertEqual({key for _, key in model.wrappers}, {"omg_loras"})
+        self.assertEqual(model.blocks, [])
+
+    def test_set_lora_node(self):
+        lora = object()
+        positive, negative = OMGSetCharacterLora().run([[GLOBAL, {}]], [[NEGATIVE, {}]], lora)
+        self.assertIs(positive[0][1][COND_KEY], lora)
+        self.assertIs(negative[0][1][COND_KEY], lora)
+
+
+if __name__ == "__main__":
+    unittest.main()
