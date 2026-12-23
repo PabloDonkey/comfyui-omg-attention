@@ -29,7 +29,7 @@ class Store:
 
     def __init__(self, sigma_start):
         self.sigma_start = sigma_start  # T*
-        self.texts = []  # the text embeddings of the stage-1 prompts
+        self.prompts = []  # (text embedding, ControlNet or None) of the stage-1 prompts
         self.inputs = []  # (sigma, model input on the CPU), one for each step from T* on
 
 
@@ -69,7 +69,7 @@ class Stage1Recorder(Steps):
     key = "omg_record"
 
     def start(self, conds):
-        self.store.texts = [cond["cross_attn"] for cond in conds]
+        self.store.prompts = [(cond["cross_attn"], cond.get("control")) for cond in conds]
         self.store.inputs = []
 
     def model_call(self, executor, x, timesteps, context, y, control, transformer_options, **kwargs):
@@ -94,6 +94,34 @@ def _add_rows(t, index):
     return None if t is None else torch.cat([t, t[index]])
 
 
+def _add_control_rows(control, index):
+    """The ControlNet data, plus a copy of these rows. A tensor with one row applies to the whole batch, so it stays.
+
+    The copy is not exact: ControlNet made it from the stage-2 image, not from the stage-1 image of the same step.
+    """
+    if control is None:
+        return None
+    return {
+        name: [t if t is None or t.shape[0] == 1 else _add_rows(t, index) for t in tensors]
+        for name, tensors in control.items()
+    }
+
+
+def _same_control(a, b):
+    """True when two ControlNets, and the ones chained before them, have the same model, image, and settings."""
+    while a is not b:
+        if a is None or b is None:
+            return False
+        if a.strength != b.strength or a.timestep_percent_range != b.timestep_percent_range:
+            return False
+        if getattr(a, "control_model", None) is not getattr(b, "control_model", None):
+            return False
+        if not torch.equal(a.cond_hint_original, b.cond_hint_original):
+            return False
+        a, b = a.previous_controlnet, b.previous_controlnet
+    return True
+
+
 class Injector(Steps):
     key = "omg_inject"
 
@@ -115,11 +143,19 @@ class Injector(Steps):
                 "LoRA and OMG Set Character LoRA. Open the new example workflow."
             )
         self.injected = set()
-        self.global_prompts = {
-            cond["uuid"]
-            for cond in conds
-            if COND_KEY not in cond and any(torch.equal(cond["cross_attn"], text) for text in self.store.texts)
-        }
+        self.global_prompts = set()
+        for cond in conds:
+            if COND_KEY in cond:
+                continue
+            controls = [control for text, control in self.store.prompts if torch.equal(cond["cross_attn"], text)]
+            if not controls:
+                continue
+            if not any(_same_control(cond.get("control"), control) for control in controls):
+                raise ValueError(
+                    "The scene prompt must have the same ControlNet in stage 1 and stage 2. Connect the outputs of one "
+                    "Apply ControlNet node to both stages."
+                )
+            self.global_prompts.add(cond["uuid"])
 
     def sample(self, executor, *args, **kwargs):
         out = super().sample(executor, *args, **kwargs)
@@ -144,11 +180,10 @@ class Injector(Steps):
         stage1 = self.stage1_input(x, transformer_options["sigmas"]) if rows else None
         if stage1 is None:
             return executor(x, timesteps, context, y, control, transformer_options, **kwargs)
-        if control is not None:
-            raise ValueError("OMG Attention Inject does not support ControlNet.")
         index = torch.tensor(rows, device=x.device)
         x = torch.cat([x, stage1.repeat(len(rows) // stage1.shape[0], *[1] * (x.ndim - 1))])
         timesteps, context, y = (_add_rows(t, index) for t in (timesteps, context, y))
+        control = _add_control_rows(control, index)
         self.swap = (index, torch.arange(batch, x.shape[0], device=x.device))
         try:
             out = executor(x, timesteps, context, y, control, transformer_options, **kwargs)

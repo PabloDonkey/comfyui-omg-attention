@@ -46,12 +46,26 @@ class Unet:
         self.calls = []
 
     def __call__(self, x, timesteps, context, y, control, transformer_options):
-        self.calls.append(types.SimpleNamespace(x=x, timesteps=timesteps, context=context, y=y))
+        self.calls.append(types.SimpleNamespace(x=x, timesteps=timesteps, context=context, y=y, control=control))
         return x
 
 
-def run_steps(wrapper, conds, steps, unet, split=False):
-    """A sampler: `steps` is a list of (sigma, value of the latent). `split` gives each prompt its own model call."""
+def controlnet(strength=1.0, hint=0.5, previous=None):
+    """The parts of a ComfyUI ControlNet that the injector compares."""
+    return types.SimpleNamespace(
+        control_model="model",
+        strength=strength,
+        timestep_percent_range=(0.0, 1.0),
+        cond_hint_original=torch.full((1, 3, 2, 2), hint),
+        previous_controlnet=previous,
+    )
+
+
+def run_steps(wrapper, conds, steps, unet, split=False, control=None):
+    """A sampler: `steps` is a list of (sigma, value of the latent). `split` gives each prompt its own model call.
+
+    `control` makes the ControlNet data from the number of rows.
+    """
     outputs = []
 
     def sampler():
@@ -63,11 +77,9 @@ def run_steps(wrapper, conds, steps, unet, split=False):
                     n = len(group)
                     options = {"sigmas": sigmas, "uuids": [c["uuid"] for c in group]}
                     context = torch.cat([c["cross_attn"] for c in group])
-                    outputs.append(
-                        wrapper.model_call(
-                            Executor(unet), x.repeat(n, 1, 1, 1), sigmas.repeat(n), context, None, None, options
-                        )
-                    )
+                    data = control(n) if control else None
+                    x_n, sigmas_n = x.repeat(n, 1, 1, 1), sigmas.repeat(n)
+                    outputs.append(wrapper.model_call(Executor(unet), x_n, sigmas_n, context, None, data, options))
 
             wrapper.predict(Executor(predict), torch.full((1, 4, 2, 2), value), sigmas)
 
@@ -136,6 +148,39 @@ class AttentionInjectionTest(unittest.TestCase):
         maps[0] = maps[2]  # equation 7 of the paper
         expected = (maps @ heads(v)).transpose(1, 2).reshape(q.shape)
         torch.testing.assert_close(out, expected, atol=1e-5, rtol=1e-5)
+
+    def test_stage1_rows_get_the_controlnet_data_of_their_global_prompt(self):
+        def control(rows):
+            residual = torch.arange(float(rows)).view(rows, 1, 1, 1)
+            return {"input": [residual, None], "middle": [torch.ones(1, 1, 1, 1)], "output": []}
+
+        run_steps(self.injector, self.conds, [(2.0, 0.7)], self.unet, control=control)
+        data = self.unet.calls[0].control
+        self.assertEqual(data["input"][0].flatten().tolist(), [0, 1, 2, 0, 2])  # rows 0 and 2 are global
+        self.assertIsNone(data["input"][1])
+        self.assertEqual(data["middle"][0].shape[0], 1)  # one row for the whole batch
+        self.assertEqual(data["output"], [])
+
+    def start_with_controlnet(self, stage1, stage2):
+        store = Store(sigma_start=2.0)
+        Stage1Recorder(store).start([cond("p", GLOBAL, **stage1)])
+        Injector(store).start([cond("p2", GLOBAL, **stage2)])
+
+    def test_the_same_controlnet_in_both_stages_is_correct(self):
+        self.start_with_controlnet({"control": controlnet()}, {"control": controlnet()})
+        self.start_with_controlnet({}, {})
+
+    def test_a_different_controlnet_gives_a_clear_error(self):
+        one = {"control": controlnet()}
+        for other in (
+            {},
+            {"control": controlnet(strength=0.5)},
+            {"control": controlnet(hint=0.1)},
+            {"control": controlnet(previous=controlnet())},
+        ):
+            for stages in ((one, other), (other, one)):
+                with self.subTest(stages=stages), self.assertRaisesRegex(ValueError, "same ControlNet"):
+                    self.start_with_controlnet(*stages)
 
     def test_hook_loras_give_a_clear_error(self):
         with self.assertRaisesRegex(ValueError, "hook LoRAs"):
