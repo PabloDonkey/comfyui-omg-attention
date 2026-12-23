@@ -2,7 +2,7 @@
  "id": "ff6055c0-9102-5460-9775-5ed9863e9b7a",
  "revision": 0,
  "last_node_id": 52,
- "last_link_id": 122,
+ "last_link_id": 124,
  "nodes": [
   {
    "id": 1,
@@ -40,7 +40,9 @@
      "links": [
       3,
       29,
-      110
+      110,
+      123,
+      124
      ]
     },
     {
@@ -1538,7 +1540,7 @@
   },
   {
    "id": 25,
-   "type": "OMGLoadCharacterLora",
+   "type": "LoraLoader",
    "pos": [
     1200,
     780
@@ -1551,9 +1553,15 @@
    "order": 8,
    "mode": 2,
    "properties": {
-    "Node name for S&R": "OMGLoadCharacterLora"
+    "Node name for S&R": "LoraLoader"
    },
    "inputs": [
+    {
+     "localized_name": "model",
+     "name": "model",
+     "type": "MODEL",
+     "link": 123
+    },
     {
      "localized_name": "clip",
      "name": "clip",
@@ -1590,20 +1598,20 @@
    ],
    "outputs": [
     {
+     "localized_name": "MODEL",
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      95
+     ]
+    },
+    {
      "localized_name": "CLIP",
      "name": "CLIP",
      "type": "CLIP",
      "links": [
       91,
       92
-     ]
-    },
-    {
-     "localized_name": "OMG_LORA",
-     "name": "OMG_LORA",
-     "type": "OMG_LORA",
-     "links": [
-      95
      ]
     }
    ],
@@ -1640,6 +1648,12 @@
    },
    "inputs": [
     {
+     "localized_name": "model",
+     "name": "model",
+     "type": "MODEL",
+     "link": 95
+    },
+    {
      "localized_name": "positive",
      "name": "positive",
      "type": "CONDITIONING",
@@ -1650,12 +1664,6 @@
      "name": "negative",
      "type": "CONDITIONING",
      "link": 94
-    },
-    {
-     "localized_name": "lora",
-     "name": "lora",
-     "type": "OMG_LORA",
-     "link": 95
     }
    ],
    "outputs": [
@@ -1788,7 +1796,7 @@
   },
   {
    "id": 29,
-   "type": "OMGLoadCharacterLora",
+   "type": "LoraLoader",
    "pos": [
     1200,
     1156
@@ -1801,9 +1809,15 @@
    "order": 9,
    "mode": 2,
    "properties": {
-    "Node name for S&R": "OMGLoadCharacterLora"
+    "Node name for S&R": "LoraLoader"
    },
    "inputs": [
+    {
+     "localized_name": "model",
+     "name": "model",
+     "type": "MODEL",
+     "link": 124
+    },
     {
      "localized_name": "clip",
      "name": "clip",
@@ -1840,20 +1854,20 @@
    ],
    "outputs": [
     {
+     "localized_name": "MODEL",
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      105
+     ]
+    },
+    {
      "localized_name": "CLIP",
      "name": "CLIP",
      "type": "CLIP",
      "links": [
       101,
       102
-     ]
-    },
-    {
-     "localized_name": "OMG_LORA",
-     "name": "OMG_LORA",
-     "type": "OMG_LORA",
-     "links": [
-      105
      ]
     }
    ],
@@ -1890,6 +1904,12 @@
    },
    "inputs": [
     {
+     "localized_name": "model",
+     "name": "model",
+     "type": "MODEL",
+     "link": 105
+    },
+    {
      "localized_name": "positive",
      "name": "positive",
      "type": "CONDITIONING",
@@ -1900,12 +1920,6 @@
      "name": "negative",
      "type": "CONDITIONING",
      "link": 104
-    },
-    {
-     "localized_name": "lora",
-     "name": "lora",
-     "type": "OMG_LORA",
-     "link": 105
     }
    ],
    "outputs": [
@@ -3183,7 +3197,7 @@
    "title": "How to do step 1",
    "properties": {},
    "widgets_values": [
-    "# Step 1: make the pose\n\nThis step makes an image with **no LoRA**. The pose comes from an OpenPose image.\n\n**You need**\n\n- An SDXL checkpoint in `ComfyUI/models/checkpoints/`. Use the one that your LoRAs were made for. If you have none, try [Illustrious XL](https://huggingface.co/OnomaAIResearch/Illustrious-xl-early-release-v0).\n- Two character LoRAs in `ComfyUI/models/loras/`.\n- The ControlNet model: [download diffusion_pytorch_model_promax.safetensors](https://huggingface.co/xinsir/controlnet-union-sdxl-1.0/resolve/main/diffusion_pytorch_model_promax.safetensors) and put it in `ComfyUI/models/controlnet/`.\n\n**Do this**\n\n1. Select your files in **Checkpoint** and **ControlNet model**.\n2. Load an image with two skeletons in **Pose image**. An example is `images/openpose_two_characters.png` in the folder of this custom node.\n3. Write the scene in **Scene prompt**: both characters, the pose, the background. Do not write LoRA trigger words here.\n4. Click **Run**. To get another image, change **Seed**.\n5. When you like the image, go to step 2. **Do not change the settings of step 1 after this.**\n"
+    "# Step 1: make the pose\n\nThis step makes an image with **no LoRA**. The pose comes from an OpenPose image.\n\n**You need**\n\n- An SDXL checkpoint in `ComfyUI/models/checkpoints/`. Use the one that your LoRAs were made for. If you have none, try [Illustrious XL](https://huggingface.co/OnomaAIResearch/Illustrious-xl-early-release-v0).\n- Two character LoRAs in `ComfyUI/models/loras/`.\n- The ControlNet model: [download diffusion_pytorch_model_promax.safetensors](https://huggingface.co/xinsir/controlnet-union-sdxl-1.0/resolve/main/diffusion_pytorch_model_promax.safetensors) and put it in `ComfyUI/models/controlnet/`.\n\n**Do this**\n\n1. Select your files in **Checkpoint** and **ControlNet model**.\n2. Load an image with two skeletons in **Pose image**. An example is `images/openpose_two_characters.png` in the folder of this custom node.\n3. Write the scene in **Scene prompt**: both characters, the pose, the background. Do not write LoRA trigger words here. Write a color only when the LoRA does not set it, for example for clothes. Do not write the fur, hair, or skin colors of your characters.\n4. Click **Run**. To get another image, change **Seed**.\n5. When you like the image, go to step 2. **Do not change the settings of step 1 after this.**\n"
    ],
    "color": "#432",
    "bgcolor": "#653"
@@ -3207,7 +3221,7 @@
    "title": "How to do step 2",
    "properties": {},
    "widgets_values": [
-    "# Step 2: add the two characters\n\nThis step is **off** when you open the workflow. Do step 1 first.\n\n**You need**\n\n- The SAM3 model: [download sam3.1_multiplex_fp16.safetensors](https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors) and put it in `ComfyUI/models/checkpoints/`. SAM3 finds each character and makes the masks.\n\n**Set the characters**\n\n1. In **Find A** and **Find B**, write one or two words that describe each character in the image from step 1, for example `knight`.\n2. Select your LoRAs in **LoRA A** and **LoRA B**.\n3. In **Prompt A** and **Prompt B**, replace `character_a` and `character_b` with the trigger words of your LoRAs. Then write the class and the scene.\n\n**Run**\n\n4. Turn on step 2: right-click the title of the group **Step 2**, then select **Set Group Nodes to Always**.\n5. Click **Run**.\n6. Look at the two mask previews. Each mask must cover one character. If a mask is wrong, change the words in **Find A** or **Find B**.\n\n**If the result is wrong**\n\n- The characters have no effect from their LoRA: check the trigger words.\n- The pose changed: step 1 and step 2 must have the same steps, cfg, sampler, and scheduler.\n\nTo look for a new pose, turn step 2 off again: **Set Group Nodes to Never**."
+    "# Step 2: add the two characters\n\nThis step is **off** when you open the workflow. Do step 1 first.\n\n**You need**\n\n- The SAM3 model: [download sam3.1_multiplex_fp16.safetensors](https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors) and put it in `ComfyUI/models/checkpoints/`. SAM3 finds each character and makes the masks.\n\n**Set the characters**\n\n1. In **Find A** and **Find B**, write one or two words that describe each character in the image from step 1, for example `knight`.\n2. Select your LoRAs in **LoRA A** and **LoRA B**.\n3. In **Prompt A** and **Prompt B**, replace `character_a` and `character_b` with the trigger words of your LoRAs. Then write the class and the scene.\n\n**Run**\n\n4. Turn on step 2: right-click the title of the group **Step 2**, then select **Set Group Nodes to Always**.\n5. Click **Run**.\n6. Look at the two mask previews. Each mask must cover one character. If a mask is wrong, change the words in **Find A** or **Find B**.\n\n**If the result is wrong**\n\n- The traits of a character are weak: remove its colors from the scene prompt.\n- The characters have no effect from their LoRA: check the trigger words.\n- The pose changed: step 1 and step 2 must have the same steps, cfg, sampler, and scheduler.\n\nTo look for a new pose, turn step 2 off again: **Set Group Nodes to Never**."
    ],
    "color": "#432",
    "bgcolor": "#653"
@@ -4027,13 +4041,13 @@
    1,
    1,
    25,
-   0,
+   1,
    "CLIP"
   ],
   [
    91,
    25,
-   0,
+   1,
    27,
    1,
    "CLIP"
@@ -4041,7 +4055,7 @@
   [
    92,
    25,
-   0,
+   1,
    28,
    1,
    "CLIP"
@@ -4051,7 +4065,7 @@
    27,
    0,
    26,
-   0,
+   1,
    "CONDITIONING"
   ],
   [
@@ -4059,16 +4073,16 @@
    28,
    0,
    26,
-   1,
+   2,
    "CONDITIONING"
   ],
   [
    95,
    25,
-   1,
+   0,
    26,
-   2,
-   "OMG_LORA"
+   0,
+   "MODEL"
   ],
   [
    96,
@@ -4107,13 +4121,13 @@
    1,
    1,
    29,
-   0,
+   1,
    "CLIP"
   ],
   [
    101,
    29,
-   0,
+   1,
    31,
    1,
    "CLIP"
@@ -4121,7 +4135,7 @@
   [
    102,
    29,
-   0,
+   1,
    32,
    1,
    "CLIP"
@@ -4131,7 +4145,7 @@
    31,
    0,
    30,
-   0,
+   1,
    "CONDITIONING"
   ],
   [
@@ -4139,16 +4153,16 @@
    32,
    0,
    30,
-   1,
+   2,
    "CONDITIONING"
   ],
   [
    105,
    29,
-   1,
+   0,
    30,
-   2,
-   "OMG_LORA"
+   0,
+   "MODEL"
   ],
   [
    106,
@@ -4285,6 +4299,22 @@
    36,
    3,
    "CONDITIONING"
+  ],
+  [
+   123,
+   1,
+   0,
+   25,
+   0,
+   "MODEL"
+  ],
+  [
+   124,
+   1,
+   0,
+   29,
+   0,
+   "MODEL"
   ]
  ],
  "groups": [

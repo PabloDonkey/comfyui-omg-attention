@@ -2,7 +2,7 @@
  "id": "f702b8bc-7df4-5e30-8064-23a3446d1f4b",
  "revision": 0,
  "last_node_id": 39,
- "last_link_id": 97,
+ "last_link_id": 99,
  "nodes": [
   {
    "id": 1,
@@ -40,7 +40,9 @@
      "links": [
       3,
       13,
-      96
+      96,
+      98,
+      99
      ]
     },
     {
@@ -740,7 +742,7 @@
   },
   {
    "id": 12,
-   "type": "OMGLoadCharacterLora",
+   "type": "LoraLoader",
    "pos": [
     860,
     780
@@ -753,9 +755,15 @@
    "order": 11,
    "mode": 2,
    "properties": {
-    "Node name for S&R": "OMGLoadCharacterLora"
+    "Node name for S&R": "LoraLoader"
    },
    "inputs": [
+    {
+     "localized_name": "model",
+     "name": "model",
+     "type": "MODEL",
+     "link": 98
+    },
     {
      "localized_name": "clip",
      "name": "clip",
@@ -792,20 +800,20 @@
    ],
    "outputs": [
     {
+     "localized_name": "MODEL",
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      81
+     ]
+    },
+    {
      "localized_name": "CLIP",
      "name": "CLIP",
      "type": "CLIP",
      "links": [
       77,
       78
-     ]
-    },
-    {
-     "localized_name": "OMG_LORA",
-     "name": "OMG_LORA",
-     "type": "OMG_LORA",
-     "links": [
-      81
      ]
     }
    ],
@@ -842,6 +850,12 @@
    },
    "inputs": [
     {
+     "localized_name": "model",
+     "name": "model",
+     "type": "MODEL",
+     "link": 81
+    },
+    {
      "localized_name": "positive",
      "name": "positive",
      "type": "CONDITIONING",
@@ -852,12 +866,6 @@
      "name": "negative",
      "type": "CONDITIONING",
      "link": 80
-    },
-    {
-     "localized_name": "lora",
-     "name": "lora",
-     "type": "OMG_LORA",
-     "link": 81
     }
    ],
    "outputs": [
@@ -990,7 +998,7 @@
   },
   {
    "id": 16,
-   "type": "OMGLoadCharacterLora",
+   "type": "LoraLoader",
    "pos": [
     860,
     1156
@@ -1003,9 +1011,15 @@
    "order": 12,
    "mode": 2,
    "properties": {
-    "Node name for S&R": "OMGLoadCharacterLora"
+    "Node name for S&R": "LoraLoader"
    },
    "inputs": [
+    {
+     "localized_name": "model",
+     "name": "model",
+     "type": "MODEL",
+     "link": 99
+    },
     {
      "localized_name": "clip",
      "name": "clip",
@@ -1042,20 +1056,20 @@
    ],
    "outputs": [
     {
+     "localized_name": "MODEL",
+     "name": "MODEL",
+     "type": "MODEL",
+     "links": [
+      91
+     ]
+    },
+    {
      "localized_name": "CLIP",
      "name": "CLIP",
      "type": "CLIP",
      "links": [
       87,
       88
-     ]
-    },
-    {
-     "localized_name": "OMG_LORA",
-     "name": "OMG_LORA",
-     "type": "OMG_LORA",
-     "links": [
-      91
      ]
     }
    ],
@@ -1092,6 +1106,12 @@
    },
    "inputs": [
     {
+     "localized_name": "model",
+     "name": "model",
+     "type": "MODEL",
+     "link": 91
+    },
+    {
      "localized_name": "positive",
      "name": "positive",
      "type": "CONDITIONING",
@@ -1102,12 +1122,6 @@
      "name": "negative",
      "type": "CONDITIONING",
      "link": 90
-    },
-    {
-     "localized_name": "lora",
-     "name": "lora",
-     "type": "OMG_LORA",
-     "link": 91
     }
    ],
    "outputs": [
@@ -2385,7 +2399,7 @@
    "title": "How to do step 1",
    "properties": {},
    "widgets_values": [
-    "# Step 1: find a pose\n\nThis step makes an image with **no LoRA**. It gives the pose and the layout.\n\n**You need**\n\n- An SDXL checkpoint in `ComfyUI/models/checkpoints/`. Use the one that your LoRAs were made for. If you have none, try [Illustrious XL](https://huggingface.co/OnomaAIResearch/Illustrious-xl-early-release-v0).\n- Two character LoRAs in `ComfyUI/models/loras/`.\n\n**Do this**\n\n1. Select your checkpoint in the red node **Checkpoint**.\n2. Write the scene in **Scene prompt**: both characters, the pose, the background. Do not write LoRA trigger words here.\n3. Click **Run**.\n4. If you do not like the pose, change the number in **Seed** and click **Run** again.\n5. When you like the pose, stop here. **Do not change the seed, the prompt, or the sampler settings after this.** Go to step 2.\n"
+    "# Step 1: find a pose\n\nThis step makes an image with **no LoRA**. It gives the pose and the layout.\n\n**You need**\n\n- An SDXL checkpoint in `ComfyUI/models/checkpoints/`. Use the one that your LoRAs were made for. If you have none, try [Illustrious XL](https://huggingface.co/OnomaAIResearch/Illustrious-xl-early-release-v0).\n- Two character LoRAs in `ComfyUI/models/loras/`.\n\n**Do this**\n\n1. Select your checkpoint in the red node **Checkpoint**.\n2. Write the scene in **Scene prompt**: both characters, the pose, the background. Do not write LoRA trigger words here. Write a color only when the LoRA does not set it, for example for clothes. Do not write the fur, hair, or skin colors of your characters.\n3. Click **Run**.\n4. If you do not like the pose, change the number in **Seed** and click **Run** again.\n5. When you like the pose, stop here. **Do not change the seed, the prompt, or the sampler settings after this.** Go to step 2.\n"
    ],
    "color": "#432",
    "bgcolor": "#653"
@@ -2409,7 +2423,7 @@
    "title": "How to do step 2",
    "properties": {},
    "widgets_values": [
-    "# Step 2: add the two characters\n\nThis step is **off** when you open the workflow. Do step 1 first.\n\n**Paint the masks**\n\n1. Right-click the image from step 1, then select **Copy (Clipspace)**.\n2. Right-click the node **Mask A**, then select **Paste (Clipspace)**.\n3. Right-click **Mask A** again, then select **Open in MaskEditor**. Make **Thickness** larger, paint all of character A, then click **Save**.\n4. Do the same for **Mask B** and character B.\n\n**Set the characters**\n\n5. Select your LoRAs in **LoRA A** and **LoRA B**.\n6. In **Prompt A** and **Prompt B**, replace `character_a` and `character_b` with the trigger words of your LoRAs. Then write the class and the scene.\n\n**Run**\n\n7. Turn on step 2: right-click the title of the group **Step 2**, then select **Set Group Nodes to Always**.\n8. Click **Run**.\n\n**If the result is wrong**\n\n- The characters have no effect from their LoRA: check the trigger words.\n- The pose changed: step 1 and step 2 must have the same steps, cfg, sampler, and scheduler.\n\nTo look for a new pose, turn step 2 off again: **Set Group Nodes to Never**."
+    "# Step 2: add the two characters\n\nThis step is **off** when you open the workflow. Do step 1 first.\n\n**Paint the masks**\n\n1. Right-click the image from step 1, then select **Copy (Clipspace)**.\n2. Right-click the node **Mask A**, then select **Paste (Clipspace)**.\n3. Right-click **Mask A** again, then select **Open in MaskEditor**. Make **Thickness** larger, paint all of character A, then click **Save**.\n4. Do the same for **Mask B** and character B.\n\n**Set the characters**\n\n5. Select your LoRAs in **LoRA A** and **LoRA B**.\n6. In **Prompt A** and **Prompt B**, replace `character_a` and `character_b` with the trigger words of your LoRAs. Then write the class and the scene.\n\n**Run**\n\n7. Turn on step 2: right-click the title of the group **Step 2**, then select **Set Group Nodes to Always**.\n8. Click **Run**.\n\n**If the result is wrong**\n\n- The traits of a character are weak: remove its colors from the scene prompt.\n- The characters have no effect from their LoRA: check the trigger words.\n- The pose changed: step 1 and step 2 must have the same steps, cfg, sampler, and scheduler.\n\nTo look for a new pose, turn step 2 off again: **Set Group Nodes to Never**."
    ],
    "color": "#432",
    "bgcolor": "#653"
@@ -3126,13 +3140,13 @@
    1,
    1,
    12,
-   0,
+   1,
    "CLIP"
   ],
   [
    77,
    12,
-   0,
+   1,
    14,
    1,
    "CLIP"
@@ -3140,7 +3154,7 @@
   [
    78,
    12,
-   0,
+   1,
    15,
    1,
    "CLIP"
@@ -3150,7 +3164,7 @@
    14,
    0,
    13,
-   0,
+   1,
    "CONDITIONING"
   ],
   [
@@ -3158,16 +3172,16 @@
    15,
    0,
    13,
-   1,
+   2,
    "CONDITIONING"
   ],
   [
    81,
    12,
-   1,
+   0,
    13,
-   2,
-   "OMG_LORA"
+   0,
+   "MODEL"
   ],
   [
    82,
@@ -3206,13 +3220,13 @@
    1,
    1,
    16,
-   0,
+   1,
    "CLIP"
   ],
   [
    87,
    16,
-   0,
+   1,
    18,
    1,
    "CLIP"
@@ -3220,7 +3234,7 @@
   [
    88,
    16,
-   0,
+   1,
    19,
    1,
    "CLIP"
@@ -3230,7 +3244,7 @@
    18,
    0,
    17,
-   0,
+   1,
    "CONDITIONING"
   ],
   [
@@ -3238,16 +3252,16 @@
    19,
    0,
    17,
-   1,
+   2,
    "CONDITIONING"
   ],
   [
    91,
    16,
-   1,
+   0,
    17,
-   2,
-   "OMG_LORA"
+   0,
+   "MODEL"
   ],
   [
    92,
@@ -3294,6 +3308,22 @@
    39,
    0,
    29,
+   0,
+   "MODEL"
+  ],
+  [
+   98,
+   1,
+   0,
+   12,
+   0,
+   "MODEL"
+  ],
+  [
+   99,
+   1,
+   0,
+   16,
    0,
    "MODEL"
   ]

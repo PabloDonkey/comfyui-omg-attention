@@ -30,7 +30,7 @@ Here, a pose image and a ControlNet set the pose. ControlNet is a second model t
 3. **Stage 2.** The model makes the image again, from the same seed and the same empty latent:
    - Before T* (30 % of the steps by default), only the global prompt is active. Stage 2 is then the same as stage 1.
    - After T*, each LoRA works only inside its own mask, with masked conditioning. ComfyUI blends the masked predictions at each step. This is equation 6 of the paper.
-   - `OMG Attention Inject` uses the stage-1 attention maps in the global pass. This is equation 7 of the paper. It keeps the layout of stage 1.
+   - `OMG Attention Inject` uses the stage-1 attention maps in the global pass, for the positive prompt only. This is equation 7 of the paper. It keeps the layout of stage 1.
 4. **Hires.** A 1.5× pass with the same masked LoRAs.
 
 Two things keep the memory use low:
@@ -63,11 +63,22 @@ The node needs only `torch`, which ComfyUI already has.
 |---|---|---|
 | OMG Attention Store | `model`, `start_percent` (T*, default 0.3) | the model for the stage-1 sampler, and the store |
 | OMG Attention Inject | `model`, `store`, `stage1` (the stage-1 latent) | the model for the stage-2 sampler |
-| OMG Load Character LoRA | `clip`, the LoRA file, two strengths | the CLIP for the prompts of this character, and the LoRA |
-| OMG Set Character LoRA | `positive`, `negative`, `lora` | the same prompts, with the LoRA |
+| OMG Set Character LoRA | `model` (the output of a LoRA loader), `positive`, `negative` | the same prompts, with the LoRA |
 | OMG Character Model | `model` | the model for a sampler with character LoRAs and no injection, such as the hires pass |
 
 The `stage1` input makes ComfyUI run stage 1 before stage 2.
+
+### LoRA loaders
+
+The LoRA of a character comes from a normal LoRA loader, not from an OMG node:
+
+1. Connect the checkpoint to the loader, for example **Load LoRA**.
+2. Connect the `MODEL` output of the loader to **OMG Set Character LoRA**.
+3. Write the prompts of the character with the `CLIP` output of the loader. If the loader has no `CLIP` output, use the `CLIP` of the checkpoint.
+
+To give two LoRAs to one character, put two loaders in a chain.
+
+A T-LoRA (timestep-dependent LoRA) uses only a part of its weights when the image has much noise. Its loader runs a function around each model call. The node then gives each of these characters its own model call.
 
 ## Example workflows
 
@@ -87,7 +98,7 @@ Each workflow has two groups. A note in each group gives the steps. The nodes to
 ### Step 1: find a pose
 
 1. Select your checkpoint.
-2. Write the scene: both characters, the pose, the background. Do not write LoRA trigger words.
+2. Write the scene: both characters, the pose, the background. Do not write LoRA trigger words, or the fur, hair, or skin colors of your characters.
 3. Click **Run**. If you do not like the pose, change **Seed** and run again.
 
 In the OpenPose workflow, also select the ControlNet model and load an image with two skeletons in **Pose image**. You can use [the example](images/openpose_two_characters.png). To make one from a photo, use a pose preprocessor, for example **DWPose Estimator** from [comfyui_controlnet_aux](https://github.com/Fannovel16/comfyui_controlnet_aux).
@@ -117,6 +128,7 @@ The node prints this line once, when stage 2 is done. If the first number is sma
 ## Tips
 
 - The OpenPose workflow has the ControlNet connected. To add ControlNet to another workflow, put one **Apply ControlNet** node after the scene prompt and its negative prompt. Connect its two outputs to **Step 1 sampler**, **stage 2 global**, and **stage 2 background**. The character prompts do not need it. If the two steps do not have the same ControlNet, the node gives an error.
+- Write a color only when the LoRA does not set it, for example for clothes. Do not write the fur, hair, or skin colors of your characters. In step 1 the base model would draw these colors, and the LoRAs start after 30 % of the steps, so they can be too late to correct them. In our tests, the traits of the characters were much stronger with no fur colors in the scene prompt.
 - Write the gender of each character in the scene prompt, for example `(male knight), (female wizard)`. Without it, the base model can change it.
 - The masks can touch. Where they overlap, character B wins, because the workflow subtracts mask B from mask A.
 
@@ -124,10 +136,11 @@ The node prints this line once, when stage 2 is done. If the first number is sma
 
 - Memory: on a PC with 32 GB of RAM and an RTX 5070 Ti (16 GB), ComfyUI used about 11 GB of RAM with the SAM3 workflow, and up to 15 GB of GPU memory.
 - Time on that PC, with the SAM3 workflow: about 100 seconds for the first run, which loads the models from a hard disk, and about 40 seconds for the next runs.
-- LoRAs: tested only with standard LoRAs. DoRAs (LoRAs with an extra magnitude weight) give an error.
+- LoRAs: tested with standard LoRAs and with T-LoRAs. DoRAs (LoRAs with an extra magnitude weight) give an error. A loader that changes the model in another way also gives an error.
+- T-LoRA time: step 2 took about 15 seconds instead of 11 seconds, because each character has its own model call.
 - ControlNet: tested with one OpenPose ControlNet. The layout copy is not exact with ControlNet, because the node uses the stage 2 ControlNet data for the stage 1 rows. In the tests, the characters kept their pose.
 - ControlNet memory: on the same PC, one SDXL ControlNet increased the RAM use from about 11 GB to about 16 GB.
-- Workflows from before this version use ComfyUI hook LoRAs. They give an error now. Open the new example workflow.
+- Older workflows use ComfyUI hook LoRAs, or the node **OMG Load Character LoRA**, which does not exist now. Open the new example workflow.
 - The paper uses T* = 35 of 50 DDIM steps. The default 0.3 follows the paper. It is not tuned for other samplers.
 - Tested only with SDXL models.
 
