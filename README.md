@@ -30,7 +30,7 @@ Here, a pose image and a ControlNet set the pose. ControlNet is a second model t
 3. **Stage 2.** The model makes the image again, from the same seed and the same empty latent:
    - Before T* (30 % of the steps by default), only the global prompt is active. Stage 2 is then the same as stage 1.
    - After T*, each LoRA works only inside its own mask, with masked conditioning. ComfyUI blends the masked predictions at each step. This is equation 6 of the paper.
-   - `OMG Attention Inject` uses the stage-1 attention maps in the global pass. This is equation 7 of the paper. It keeps the layout of stage 1.
+   - `OMG Attention Inject` uses the stage-1 attention maps in the global pass, for the positive prompt only. This is equation 7 of the paper. It keeps the layout of stage 1.
 4. **Hires.** A 1.5× pass with the same masked LoRAs.
 
 Two things keep the memory use low:

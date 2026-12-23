@@ -28,12 +28,20 @@ def cond(uuid, text, **options):
     return {"uuid": uuid, "cross_attn": text, **options}
 
 
+def guider(conds):
+    """The ComfyUI object that holds the prompts of a sampler."""
+    groups = {"positive": [], "negative": []}
+    for c in conds:
+        groups["negative" if c["cross_attn"] is NEGATIVE else "positive"].append(c)
+    return types.SimpleNamespace(conds=groups, model_patcher=None)
+
+
 class Executor:
     """What ComfyUI gives to a wrapper: a call to the next function, and the guider."""
 
     def __init__(self, function, conds=()):
         self.function = function
-        self.class_obj = types.SimpleNamespace(conds={"positive": list(conds)}, model_patcher=None)
+        self.class_obj = guider(conds)
 
     def __call__(self, *args, **kwargs):
         return self.function(*args, **kwargs)
@@ -112,19 +120,19 @@ class AttentionInjectionTest(unittest.TestCase):
         run_steps(recorder, [cond("p", GLOBAL)], [(2.0, 0.1), (1.0, 0.2), (1.0, 0.3)], Unet())
         self.assertEqual([round(float(x.mean()), 1) for _, x in recorder.store.inputs], [0.1, 0.2, 0.3])
 
-    def test_global_prompts_run_with_their_stage1_input(self):
+    def test_only_the_positive_global_prompt_runs_with_its_stage1_input(self):
         outputs = run_steps(self.injector, self.conds, [(9.0, 0.1), (2.0, 0.7), (1.0, 0.8)], self.unet)
-        self.assertEqual([call.x.shape[0] for call in self.unet.calls], [3, 5, 5])  # nothing before T*
+        self.assertEqual([call.x.shape[0] for call in self.unet.calls], [3, 4, 4])  # nothing before T*
         last = self.unet.calls[-1]
-        torch.testing.assert_close(last.x[3:], torch.full((2, 4, 2, 2), 0.3))
-        torch.testing.assert_close(last.context[3:], torch.cat([GLOBAL, NEGATIVE]))
-        self.assertEqual(last.timesteps.shape[0], 5)
+        torch.testing.assert_close(last.x[3:], torch.full((1, 4, 2, 2), 0.3))
+        torch.testing.assert_close(last.context[3:], GLOBAL)
+        self.assertEqual(last.timesteps.shape[0], 4)
         torch.testing.assert_close(outputs[-1], torch.full((3, 4, 2, 2), 0.8))  # no stage-1 row in the output
         self.assertEqual(self.injector.summary(), "[omg] injected 2 of 2 steps")
 
     def test_injection_when_comfyui_splits_the_batch(self):
         run_steps(self.injector, self.conds, [(2.0, 0.7), (1.0, 0.8)], self.unet, split=True)
-        self.assertEqual([call.x.shape[0] for call in self.unet.calls], [2, 1, 2] * 2)
+        self.assertEqual([call.x.shape[0] for call in self.unet.calls], [2, 1, 1] * 2)
         self.assertEqual(self.injector.summary(), "[omg] injected 2 of 2 steps")
 
     def test_other_steps_are_not_injected(self):
@@ -156,15 +164,15 @@ class AttentionInjectionTest(unittest.TestCase):
 
         run_steps(self.injector, self.conds, [(2.0, 0.7)], self.unet, control=control)
         data = self.unet.calls[0].control
-        self.assertEqual(data["input"][0].flatten().tolist(), [0, 1, 2, 0, 2])  # rows 0 and 2 are global
+        self.assertEqual(data["input"][0].flatten().tolist(), [0, 1, 2, 0])  # row 0 is the positive global prompt
         self.assertIsNone(data["input"][1])
         self.assertEqual(data["middle"][0].shape[0], 1)  # one row for the whole batch
         self.assertEqual(data["output"], [])
 
     def start_with_controlnet(self, stage1, stage2):
         store = Store(sigma_start=2.0)
-        Stage1Recorder(store).start([cond("p", GLOBAL, **stage1)])
-        Injector(store).start([cond("p2", GLOBAL, **stage2)])
+        Stage1Recorder(store).start(guider([cond("p", GLOBAL, **stage1)]))
+        Injector(store).start(guider([cond("p2", GLOBAL, **stage2)]))
 
     def test_the_same_controlnet_in_both_stages_is_correct(self):
         self.start_with_controlnet({"control": controlnet()}, {"control": controlnet()})

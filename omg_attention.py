@@ -29,7 +29,7 @@ class Store:
 
     def __init__(self, sigma_start):
         self.sigma_start = sigma_start  # T*
-        self.prompts = []  # (text embedding, ControlNet or None) of the stage-1 prompts
+        self.prompts = []  # (text embedding, ControlNet or None) of the positive stage-1 prompts
         self.inputs = []  # (sigma, model input on the CPU), one for each step from T* on
 
 
@@ -52,7 +52,7 @@ class Steps:
 
     def sample(self, executor, *args, **kwargs):
         self.step = -1
-        self.start(prompts(executor.class_obj))
+        self.start(executor.class_obj)
         return executor(*args, **kwargs)
 
     def predict(self, executor, x, timestep, *args, **kwargs):
@@ -68,8 +68,8 @@ class Steps:
 class Stage1Recorder(Steps):
     key = "omg_record"
 
-    def start(self, conds):
-        self.store.prompts = [(cond["cross_attn"], cond.get("control")) for cond in conds]
+    def start(self, guider):
+        self.store.prompts = [(cond["cross_attn"], cond.get("control")) for cond in guider.conds["positive"]]
         self.store.inputs = []
 
     def model_call(self, executor, x, timesteps, context, y, control, transformer_options, **kwargs):
@@ -127,7 +127,7 @@ class Injector(Steps):
 
     def __init__(self, store):
         super().__init__(store)
-        self.global_prompts = set()  # uuids
+        self.global_prompts = set()  # uuids of the positive global prompts
         self.injected = set()  # the steps with injection
         self.swap = None  # (rows of the global pass, their stage-1 rows), for the current model call
 
@@ -136,15 +136,16 @@ class Injector(Steps):
         for name, number in BLOCKS:
             model.set_model_attn2_replace(self.attention, name, number)
 
-    def start(self, conds):
-        if any("hooks" in cond for cond in conds):
+    def start(self, guider):
+        if any("hooks" in cond for cond in prompts(guider)):
             raise ValueError(
                 "This workflow uses ComfyUI hook LoRAs. OMG Attention Inject now needs the nodes OMG Load Character "
                 "LoRA and OMG Set Character LoRA. Open the new example workflow."
             )
         self.injected = set()
         self.global_prompts = set()
-        for cond in conds:
+        # Only the positive prompt: equation 7 has no negative prompt, and the code of the paper does the same.
+        for cond in guider.conds["positive"]:
             if COND_KEY in cond:
                 continue
             controls = [control for text, control in self.store.prompts if torch.equal(cond["cross_attn"], text)]
