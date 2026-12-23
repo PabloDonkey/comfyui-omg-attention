@@ -17,6 +17,12 @@ The image at the top shows both steps:
 
 SAM3 made these masks. The small errors in them did not spoil the result. The prints on the two hoodies were removed from the result image afterwards.
 
+### Example with OpenPose
+
+![Three images: a pose image with two skeletons, a donkey and a rat in that pose with no LoRA, and the result with two LoRAs](images/example_openpose.jpg)
+
+Here, a pose image and a ControlNet set the pose. ControlNet is a second model that guides the image. In step 1, the two generic characters take the pose of the skeletons: one waves, and the other has both hands on the hips. In step 2, each LoRA changes only its own character, and the bodies stay in place. The pose is a guide, not a strict rule: in the pose image, the donkey's other arm hangs down, but in the result that hand is on the hip. To try it, open the workflow `omg_two_characters_sam3_openpose`.
+
 ## How it works
 
 1. **Stage 1.** The model makes the image with the global prompt and no LoRA. This gives the pose and the layout. `OMG Attention Store` records the steps.
