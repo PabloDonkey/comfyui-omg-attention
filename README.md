@@ -19,15 +19,18 @@ SAM3 made these masks. The small errors in them did not spoil the result. The pr
 
 ## How it works
 
-1. **Stage 1.** The model makes the image with the global prompt and no LoRA. This gives the pose and the layout. `OMG Attention Store` records the cross-attention maps.
+1. **Stage 1.** The model makes the image with the global prompt and no LoRA. This gives the pose and the layout. `OMG Attention Store` records the steps.
 2. **Masks.** Each character needs a mask. You paint the masks by hand, or SAM3 makes them from a text prompt.
 3. **Stage 2.** The model makes the image again, from the same seed and the same empty latent:
    - Before T* (30 % of the steps by default), only the global prompt is active. Stage 2 is then the same as stage 1.
-   - After T*, each LoRA works only inside its own mask, with hook LoRAs and masked conditioning. ComfyUI blends the masked predictions at each step. This is equation 6 of the paper.
-   - `OMG Attention Inject` puts the stage-1 maps back into the global pass. This is equation 7 of the paper. It keeps the layout of stage 1.
+   - After T*, each LoRA works only inside its own mask, with masked conditioning. ComfyUI blends the masked predictions at each step. This is equation 6 of the paper.
+   - `OMG Attention Inject` uses the stage-1 attention maps in the global pass. This is equation 7 of the paper. It keeps the layout of stage 1.
 4. **Hires.** A 1.5× pass with the same masked LoRAs.
 
-The inject patch finds the global pass by its attention keys. A LoRA pass has other keys, so it keeps its own attention.
+Two things keep the memory use low:
+
+- **The LoRAs do not change the model weights.** Each layer adds the LoRA result only for the prompts of that character. So ComfyUI needs only one copy of the model, and dynamic VRAM (video memory) stays on. ComfyUI hook LoRAs need a second copy.
+- **The attention maps are not saved.** They would use about 7 GB. The node saves only the small model input of each step, and runs stage 1 again next to stage 2, in the same batch. This gives the same maps.
 
 ## Requirements
 
@@ -53,6 +56,9 @@ The node needs only `torch`, which ComfyUI already has.
 |---|---|---|
 | OMG Attention Store | `model`, `start_percent` (T*, default 0.3) | the model for the stage-1 sampler, and the store |
 | OMG Attention Inject | `model`, `store`, `stage1` (the stage-1 latent) | the model for the stage-2 sampler |
+| OMG Load Character LoRA | `clip`, the LoRA file, two strengths | the CLIP for the prompts of this character, and the LoRA |
+| OMG Set Character LoRA | `positive`, `negative`, `lora` | the same prompts, with the LoRA |
+| OMG Character Model | `model` | the model for a sampler with character LoRAs and no injection, such as the hires pass |
 
 The `stage1` input makes ComfyUI run stage 1 before stage 2.
 
@@ -88,15 +94,15 @@ Step 1 is fast, because step 2 is off when you open the workflow.
 4. Right-click the title of the group **Step 2**, then select **Set Group Nodes to Always**.
 5. Click **Run**.
 
-Do not change the seed, the scene prompt, or the sampler settings between step 1 and step 2. Step 1 runs again with step 2, because the attention maps are only in memory.
+Do not change the seed, the scene prompt, or the sampler settings between step 1 and step 2. Step 1 runs again with step 2, because its recorded steps are only in memory.
 
 When it runs, the ComfyUI log shows a line like this:
 
 ```
-[omg] injected 1960 of 1960 stored maps, 3920 passes kept their own attention
+[omg] injected 14 of 14 steps
 ```
 
-The node prints this line once, when stage 2 is done. If fewer maps are injected than stored, the global pass of stage 2 is not the same as in stage 1. Check that the step 1 and step 2 samplers have the same latent, prompt, and settings.
+The node prints this line once, when stage 2 is done. If the first number is smaller, stage 2 does not have the same steps or the same global prompt as stage 1. Check that the step 1 and step 2 samplers have the same latent, prompt, and settings.
 
 ## Tips
 
@@ -105,9 +111,11 @@ The node prints this line once, when stage 2 is done. If fewer maps are injected
 
 ## Limits
 
-- Stage 1 stores the maps on the CPU, about 250 MB for each step at 896×1152 for the prompt and the negative prompt. The node frees each map after it uses it.
-- Memory: on a PC with 32 GB of RAM and an RTX 5070 Ti (16 GB), ComfyUI used about 24 GB of RAM and almost all of the GPU memory.
-- Time on that PC, with the SAM3 workflow: about 170 seconds for the first run, which loads the models from a hard disk, and 70 to 90 seconds for the next runs.
+- Memory: on a PC with 32 GB of RAM and an RTX 5070 Ti (16 GB), ComfyUI used about 11 GB of RAM with the SAM3 workflow, and up to 15 GB of GPU memory.
+- Time on that PC, with the SAM3 workflow: about 100 seconds for the first run, which loads the models from a hard disk, and about 40 seconds for the next runs.
+- LoRAs: tested only with standard LoRAs. DoRAs (LoRAs with an extra magnitude weight) give an error.
+- ControlNet: do not use it in stage 1 or stage 2. In stage 2, `OMG Attention Inject` gives an error. In stage 1 only, there is no error, but the layout copy can be wrong.
+- Workflows from before this version use ComfyUI hook LoRAs. They give an error now. Open the new example workflow.
 - The paper uses T* = 35 of 50 DDIM steps. The default 0.3 follows the paper. It is not tuned for other samplers.
 - Tested only with SDXL models.
 

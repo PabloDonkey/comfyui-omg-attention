@@ -3,212 +3,164 @@
 Paper: Kong et al. 2024, "OMG: Occlusion-friendly Personalized Multi-concept Generation in Diffusion Models",
 arXiv 2403.10983.
 
-Stage 1 makes the image with the global prompt and no LoRA. `OMGAttentionStore` records its cross-attention maps.
-Stage 2 makes the image again from the same noise. Each character LoRA works only inside its mask: ComfyUI hook LoRAs
-with masked conditioning blend the predictions at each step (equation 6 of the paper). `OMGAttentionInject` puts the
-stage-1 maps back into the global pass of stage 2 (equation 7), so the layout stays.
+Stage 1 makes the image with the global prompt and no LoRA. Stage 2 makes it again from the same noise. Each character
+LoRA works only on its own prompt, and masked conditioning blends the predictions at each step (equation 6).
+The global pass of stage 2 uses the cross-attention maps of stage 1 (equation 7), so the layout stays.
 
-The patch finds the global pass by its attention keys. A hook LoRA or another prompt gives other keys, so those passes
-keep their own attention. The patch uses each stored map once and then frees it.
+The maps are large: about 7 GB for one image. But a map is `softmax(queries * keys)`, and the keys come only from the
+text, which is the same in both stages. So `Stage1Recorder` saves only the small model input of each step. At each step
+of stage 2, `Injector` runs that input next to the global pass, in the same batch, and gives its queries to the global
+pass.
 """
 
 import torch
 
-# The value of comfy.patcher_extension.WrappersMP.OUTER_SAMPLE. A literal, so the tests run without ComfyUI.
-OUTER_SAMPLE = "outer_sample"
+from .character_lora import COND_KEY, prompts, rows_of
+
+# Values of comfy.patcher_extension.WrappersMP. Literals, so the tests run without ComfyUI.
+OUTER_SAMPLE, PREDICT_NOISE, DIFFUSION_MODEL = "outer_sample", "predict_noise", "diffusion_model"
 
 # The UNet blocks that can hold cross-attention. A block with no attention never calls the patch.
 BLOCKS = [("input", i) for i in range(12)] + [("middle", 0)] + [("output", i) for i in range(12)]
 
 
 class Store:
-    """The stage-1 maps, by step and by attention layer."""
+    """What stage 1 leaves for stage 2."""
 
     def __init__(self, sigma_start):
-        self.sigma_start = sigma_start
-        self.maps = {}  # (sigma, block name, block number, block index) -> [(fingerprint, probs on the CPU)]
-        self.stored = 0
-        self.injected = 0
-        self.missed = 0
-
-    def summary(self):
-        return (
-            f"[omg] injected {self.injected} of {self.stored} stored maps, "
-            f"{self.missed} passes kept their own attention"
-        )
+        self.sigma_start = sigma_start  # T*
+        self.texts = []  # the text embeddings of the stage-1 prompts
+        self.inputs = []  # (sigma, model input on the CPU), one for each step from T* on
 
 
-def _fingerprints(k):
-    """One fingerprint for each row of the batch, with one copy from the GPU."""
-    return k[:, :, :16].float().cpu()
+class Steps:
+    """Sampler wrappers that count the steps from T* on. A step is one prediction of the sampler.
 
+    One step can have more than one model call, because ComfyUI splits the batch when the GPU memory is low.
+    """
 
-def _take_match(entries, fingerprint, shape):
-    """Remove and return the first stored map with this fingerprint and shape, or None."""
-    for j, (stored, probs) in enumerate(entries):
-        if (
-            stored.shape == fingerprint.shape
-            and probs.shape == shape
-            and torch.allclose(stored, fingerprint, atol=1e-2, rtol=1e-2)
-        ):
-            return entries.pop(j)[1]
-    return None
-
-
-def _heads(t, b, heads):
-    return t.view(b, -1, heads, t.shape[-1] // heads).transpose(1, 2)
-
-
-def _attention(q, k, v, heads):
-    b = q.shape[0]
-    out = torch.nn.functional.scaled_dot_product_attention(
-        _heads(q, b, heads), _heads(k, b, heads), _heads(v, b, heads)
-    )
-    return out.transpose(1, 2).reshape(b, -1, q.shape[-1])
-
-
-def _probs(q, k, heads):
-    b = q.shape[0]
-    qh, kh = _heads(q, b, heads), _heads(k, b, heads)
-    scale = qh.shape[-1] ** -0.5
-    return (torch.matmul(qh.float(), kh.float().transpose(-1, -2)) * scale).softmax(dim=-1)
-
-
-def _apply(probs, v, heads, dtype):
-    b = v.shape[0]
-    vh = _heads(v, b, heads)
-    out = torch.matmul(probs.to(vh.dtype), vh)
-    return out.transpose(1, 2).reshape(b, -1, heads * vh.shape[-1]).to(dtype)
-
-
-class Patch:
-    """An attn2 replace patch. `mode` is "store" (stage 1) or "inject" (stage 2)."""
-
-    def __init__(self, store, mode):
-        if mode not in ("store", "inject"):
-            raise ValueError(f"Unknown mode: {mode!r}")
-        self.store, self.mode = store, mode
-
-    def __call__(self, q, k, v, extra):
-        sigma = float(extra["sigmas"].flatten()[0])
-        heads = extra["n_heads"]
-        if sigma > self.store.sigma_start * (1 + 1e-4):
-            # Before T*, stage 1 and stage 2 are the same computation: nothing to store or inject.
-            return _attention(q, k, v, heads)
-        block = extra.get("block") or ("?", 0)
-        key = (round(sigma, 5), block[0], block[1], extra.get("block_index", 0))
-        if self.mode == "store":
-            return self._save(key, q, k, v, heads)
-        return self._inject(key, q, k, v, heads)
-
-    def _save(self, key, q, k, v, heads):
-        probs = _probs(q, k, heads)
-        entries = self.store.maps.setdefault(key, [])
-        entries.extend(zip(_fingerprints(k), probs.half().cpu(), strict=True))
-        self.store.stored += q.shape[0]
-        return _apply(probs, v, heads, q.dtype)
-
-    def _inject(self, key, q, k, v, heads):
-        entries = self.store.maps.get(key, [])
-        shape = (heads, q.shape[1], k.shape[1])
-        found = [_take_match(entries, fp, shape) for fp in _fingerprints(k)] if entries else [None] * k.shape[0]
-        hits = [i for i, probs in enumerate(found) if probs is not None]
-        self.store.injected += len(hits)
-        self.store.missed += len(found) - len(hits)  # a LoRA (hooked) pass, or a pass with other keys
-        if len(hits) == len(found):
-            return _apply(torch.stack(found).to(v.device), v, heads, q.dtype)
-        # The full map of a pass is slow to make, so a pass with no stored map uses the fast attention.
-        out = _attention(q, k, v, heads)
-        for i in hits:
-            out[i] = _apply(found[i][None].to(v.device), v[i : i + 1], heads, q.dtype)[0]
-        return out
-
-
-class SummaryAfterSampling:
-    """Sampler wrapper: prints the injection counts once, when the stage-2 sampler is done."""
+    key = ""
 
     def __init__(self, store):
         self.store = store
+        self.step = -1
 
-    def __call__(self, executor, *args, **kwargs):
-        out = executor(*args, **kwargs)
-        print(self.store.summary())
+    def add_to(self, model):
+        model.add_wrapper_with_key(OUTER_SAMPLE, self.key, self.sample)
+        model.add_wrapper_with_key(PREDICT_NOISE, self.key, self.predict)
+        model.add_wrapper_with_key(DIFFUSION_MODEL, self.key, self.model_call)
+
+    def sample(self, executor, *args, **kwargs):
+        self.step = -1
+        self.start(prompts(executor.class_obj))
+        return executor(*args, **kwargs)
+
+    def predict(self, executor, x, timestep, *args, **kwargs):
+        if self.active(timestep):
+            self.step += 1
+        return executor(x, timestep, *args, **kwargs)
+
+    def active(self, sigmas):
+        """Before T*, stage 1 and stage 2 are the same computation: there is nothing to record or inject."""
+        return float(sigmas.flatten()[0]) <= self.store.sigma_start * (1 + 1e-4)
+
+
+class Stage1Recorder(Steps):
+    key = "omg_record"
+
+    def start(self, conds):
+        self.store.texts = [cond["cross_attn"] for cond in conds]
+        self.store.inputs = []
+
+    def model_call(self, executor, x, timesteps, context, y, control, transformer_options, **kwargs):
+        sigmas, uuids = transformer_options["sigmas"], transformer_options["uuids"]
+        if self.active(sigmas) and len(self.store.inputs) == self.step:
+            # All the prompts have the same input, so the rows of the first prompt are enough.
+            self.store.inputs.append((float(sigmas.flatten()[0]), x[: x.shape[0] // len(uuids)].cpu()))
+        return executor(x, timesteps, context, y, control, transformer_options, **kwargs)
+
+
+def _heads(t, heads):
+    return t.view(t.shape[0], -1, heads, t.shape[-1] // heads).transpose(1, 2)
+
+
+def _attention(q, k, v, heads):
+    out = torch.nn.functional.scaled_dot_product_attention(_heads(q, heads), _heads(k, heads), _heads(v, heads))
+    return out.transpose(1, 2).reshape(q.shape)
+
+
+def _add_rows(t, index):
+    """The batch, plus a copy of these rows at the end. Some models have no `y`, so None stays None."""
+    return None if t is None else torch.cat([t, t[index]])
+
+
+class Injector(Steps):
+    key = "omg_inject"
+
+    def __init__(self, store):
+        super().__init__(store)
+        self.global_prompts = set()  # uuids
+        self.injected = set()  # the steps with injection
+        self.swap = None  # (rows of the global pass, their stage-1 rows), for the current model call
+
+    def add_to(self, model):
+        super().add_to(model)
+        for name, number in BLOCKS:
+            model.set_model_attn2_replace(self.attention, name, number)
+
+    def start(self, conds):
+        if any("hooks" in cond for cond in conds):
+            raise ValueError(
+                "This workflow uses ComfyUI hook LoRAs. OMG Attention Inject now needs the nodes OMG Load Character "
+                "LoRA and OMG Set Character LoRA. Open the new example workflow."
+            )
+        self.injected = set()
+        self.global_prompts = {
+            cond["uuid"]
+            for cond in conds
+            if COND_KEY not in cond and any(torch.equal(cond["cross_attn"], text) for text in self.store.texts)
+        }
+
+    def sample(self, executor, *args, **kwargs):
+        out = super().sample(executor, *args, **kwargs)
+        print(self.summary())
         return out
 
+    def summary(self):
+        return f"[omg] injected {len(self.injected)} of {len(self.store.inputs)} steps"
 
-def hook_ready(model):
-    """The copy of the model that hook LoRAs need, when ComfyUI uses dynamic VRAM.
+    def stage1_input(self, x, sigmas):
+        """The stage-1 input of this step, or None when stage 1 did not make the same step."""
+        if not self.active(sigmas) or not 0 <= self.step < len(self.store.inputs):
+            return None
+        sigma, stage1 = self.store.inputs[self.step]
+        if abs(sigma - float(sigmas.flatten()[0])) > 1e-4 * sigma or stage1.shape[1:] != x.shape[1:]:
+            return None
+        return stage1.to(x)
 
-    To make this copy, ComfyUI reads the checkpoint from the disk again, and `model` keeps the copy. Stage 1, stage 2,
-    and the hires pass then share one copy. Without this, the three samplers use three copies, which fills the RAM.
-    """
-    make_copy = getattr(model, "get_non_dynamic_delegate", None)
-    return make_copy() if make_copy else model
+    def model_call(self, executor, x, timesteps, context, y, control, transformer_options, **kwargs):
+        batch, uuids = x.shape[0], transformer_options["uuids"]
+        rows = [row for uuid, r in rows_of(uuids, batch).items() if uuid in self.global_prompts for row in r]
+        stage1 = self.stage1_input(x, transformer_options["sigmas"]) if rows else None
+        if stage1 is None:
+            return executor(x, timesteps, context, y, control, transformer_options, **kwargs)
+        if control is not None:
+            raise ValueError("OMG Attention Inject does not support ControlNet.")
+        index = torch.tensor(rows, device=x.device)
+        x = torch.cat([x, stage1.repeat(len(rows) // stage1.shape[0], *[1] * (x.ndim - 1))])
+        timesteps, context, y = (_add_rows(t, index) for t in (timesteps, context, y))
+        self.swap = (index, torch.arange(batch, x.shape[0], device=x.device))
+        try:
+            out = executor(x, timesteps, context, y, control, transformer_options, **kwargs)
+        finally:
+            self.swap = None
+        self.injected.add(self.step)
+        return out[:batch]
 
-
-def patched(model, patch):
-    m = hook_ready(model).clone()
-    for name, number in BLOCKS:
-        m.set_model_attn2_replace(patch, name, number)
-    return m
-
-
-class OMGAttentionStore:
-    @classmethod
-    def INPUT_TYPES(cls):
-        return {
-            "required": {
-                "model": ("MODEL",),
-                "start_percent": (
-                    "FLOAT",
-                    {
-                        "default": 0.3,
-                        "min": 0.0,
-                        "max": 1.0,
-                        "step": 0.01,
-                        "tooltip": "Where the LoRA blending of stage 2 starts (T*). "
-                        "The node stores the maps from here on.",
-                    },
-                ),
-            }
-        }
-
-    RETURN_TYPES = ("MODEL", "OMG_STORE")
-    FUNCTION = "run"
-    CATEGORY = "omg"
-    DESCRIPTION = "Stage 1: records the cross-attention maps of the global prompt."
-
-    @classmethod
-    def IS_CHANGED(cls, **kwargs):
-        return float("nan")  # a new store for each run
-
-    def run(self, model, start_percent):
-        store = Store(model.get_model_object("model_sampling").percent_to_sigma(start_percent))
-        return (patched(model, Patch(store, "store")), store)
-
-
-class OMGAttentionInject:
-    @classmethod
-    def INPUT_TYPES(cls):
-        return {
-            "required": {
-                "model": ("MODEL",),
-                "store": ("OMG_STORE",),
-                "stage1": ("LATENT", {"tooltip": "The stage-1 sampler output. It makes stage 1 run before stage 2."}),
-            }
-        }
-
-    RETURN_TYPES = ("MODEL",)
-    FUNCTION = "run"
-    CATEGORY = "omg"
-    DESCRIPTION = "Stage 2: puts the stage-1 maps back into the global (no LoRA) pass."
-
-    def run(self, model, store, stage1):
-        print(f"[omg] stored {store.stored} attention maps from stage 1")
-        m = patched(model, Patch(store, "inject"))
-        m.add_wrapper_with_key(OUTER_SAMPLE, "omg_summary", SummaryAfterSampling(store))
-        return (m,)
-
-
-NODE_CLASS_MAPPINGS = {"OMGAttentionStore": OMGAttentionStore, "OMGAttentionInject": OMGAttentionInject}
-NODE_DISPLAY_NAME_MAPPINGS = {"OMGAttentionStore": "OMG Attention Store", "OMGAttentionInject": "OMG Attention Inject"}
+    def attention(self, q, k, v, extra):
+        """An attn2 replace patch. The keys and values of both stages are equal, so the queries make the stage-1 map."""
+        if self.swap:
+            global_rows, stage1_rows = self.swap
+            q = q.clone()
+            q[global_rows] = q[stage1_rows]
+        return _attention(q, k, v, extra["n_heads"])
